@@ -105,15 +105,16 @@ function parseLinesToEvents(lines, source, monthStart, currentYear, currentMonth
     if (!info || info.date < monthStart) continue;
 
     const rawTitle = pickTitleFromContext(lines, i, info.rest, currentYear, currentMonth, Boolean(source.allowNoYear));
-    if (!rawTitle || rawTitle.length < 4 || CATEGORY_ONLY_RE.test(rawTitle)) continue;
-    if (IGNORE_RE.test(`${lines[i]} ${rawTitle}`)) continue;
+    const cleanTitle = rawTitle.replace(/^[（(][月火水木金土日祝][）)]\s*/, "").trim();
+    if (!cleanTitle || cleanTitle.length < 4 || CATEGORY_ONLY_RE.test(cleanTitle)) continue;
+    if (IGNORE_RE.test(`${lines[i]} ${cleanTitle}`)) continue;
 
     events.push({
       date: info.date,
       artist: source.artist,
-      type: guessType(`${lines[i]} ${rawTitle}`),
+      type: guessType(`${lines[i]} ${cleanTitle}`),
       place: "-",
-      title: rawTitle.slice(0, 90),
+      title: cleanTitle.slice(0, 90),
       url: source.url
     });
   }
@@ -122,104 +123,7 @@ function parseLinesToEvents(lines, source, monthStart, currentYear, currentMonth
 
 async function fetchWithBrowser(browser, url) {
   const page = await browser.newPage({
+    timezoneId: "Asia/Tokyo",
+    locale: "ja-JP",
     userAgent:
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-  });
-  try {
-    await page.goto(url, { waitUntil: "networkidle", timeout: 25000 });
-    await page.waitForTimeout(1500);
-    return await page.evaluate(() => document.body.innerText || "");
-  } finally {
-    await page.close();
-  }
-}
-
-async function fetchSource(source, browser, monthStart, currentYear, currentMonth) {
-  try {
-    let lines = [];
-    let code = 200;
-
-    if (source.useBrowser && browser) {
-      const bodyText = await fetchWithBrowser(browser, source.url);
-      lines = textToLines(bodyText);
-    } else {
-      const res = await fetch(source.url, {
-        signal: AbortSignal.timeout(12000),
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-          "Accept-Language": "ja,en-US;q=0.9,en;q=0.8"
-        }
-      });
-      code = res.status;
-      if (!res.ok) {
-        return { status: { artist: source.artist, url: source.url, ok: false, code }, events: [] };
-      }
-      lines = htmlToLines(await res.text());
-    }
-
-    const events = parseLinesToEvents(lines, source, monthStart, currentYear, currentMonth);
-    return {
-      status: {
-        artist: source.artist,
-        url: source.url,
-        ok: true,
-        code,
-        mode: source.useBrowser ? "playwright" : "fetch",
-        count: events.length
-      },
-      events
-    };
-  } catch {
-    return { status: { artist: source.artist, url: source.url, ok: false, code: 0 }, events: [] };
-  }
-}
-
-function dedupeEvents(events) {
-  const map = new Map();
-  for (const e of events) {
-    const key = `${e.date}|${e.artist}`;
-    const existing = map.get(key);
-    if (!existing) {
-      map.set(key, [e]);
-      continue;
-    }
-    const isDup = existing.some(
-      (x) =>
-        x.title === e.title ||
-        x.title.includes(e.title.slice(0, 8)) ||
-        e.title.includes(x.title.slice(0, 8))
-    );
-    if (!isDup) existing.push(e);
-  }
-  return Array.from(map.values()).flat();
-}
-
-const todayStr = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }).replaceAll("-", "/");
-const currentYear = Number(todayStr.slice(0, 4));
-const currentMonth = Number(todayStr.slice(5, 7));
-const monthStart = `${todayStr.slice(0, 7)}/01`;
-
-const browser = await chromium.launch({ headless: true });
-const reachability = [];
-let collected = [];
-
-try {
-  for (const s of SOURCES) {
-    const { status, events } = await fetchSource(s, browser, monthStart, currentYear, currentMonth);
-    reachability.push(status);
-    collected = collected.concat(events);
-  }
-} finally {
-  await browser.close();
-}
-
-const items = dedupeEvents(collected.filter((e) => e.date >= monthStart)).sort((a, b) =>
-  a.date.localeCompare(b.date)
-);
-
-await fs.writeFile(
-  "schedules.json",
-  `${JSON.stringify({ updatedAt: new Date().toISOString(), reachability, items }, null, 2)}\n`,
-  "utf8"
-);
+      "Mozilla/5.0 (
