@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schedule - Goose Life</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f9f9f9; color: #333; overflow-x: hidden; }
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { color: #e67e22; margin: 0 0 6px 0; font-size: 2em; letter-spacing: 0.03em; }
+    .site-subtitle { margin: 0 0 14px 0; color: #666; font-size: 0.95em; }
+    nav { background: #333; border-radius: 6px; padding: 10px; margin-bottom: 14px; display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; }
+    nav a { color: #fff; text-decoration: none; font-size: 0.9em; font-weight: bold; padding: 5px 10px; border-radius: 4px; transition: background 0.2s; }
+    nav a:hover, nav a.active { background: #e67e22; }
+    .page-desc { margin: 0 0 20px 0; text-align: center; color: #555; font-size: 0.95em; font-weight: bold; }
+    .schedule-card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .schedule-list { list-style: none; margin: 0; padding: 0; border: 1px solid #eee; border-radius: 6px; overflow: hidden; }
+    .schedule-list li { border-bottom: 1px solid #f0f0f0; }
+    .schedule-list li:last-child { border-bottom: none; }
+    .schedule-list li a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 12px 14px; color: #333; text-decoration: none; font-size: 0.93em; line-height: 1.5; }
+    .schedule-list li a:hover { background: #fdf6ef; }
+    .s-date { font-weight: bold; color: #e67e22; min-width: 90px; }
+    .s-artist { font-weight: bold; color: #222; }
+    .s-type { display: inline-block; font-size: 0.75em; font-weight: bold; padding: 2px 7px; border-radius: 4px; color: #fff; background: #e67e22; }
+    .s-place { font-size: 0.88em; color: #555; }
+    .s-title { width: 100%; color: #333; margin-top: 2px; }
+    .updated-at { text-align: right; color: #777; font-size: 0.8em; margin-top: 10px; }
+    footer { text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid #ddd; color: #888; font-size: 0.8em; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Goose Life</h1>
+    <p class="site-subtitle">Goose house / Play.Gooseのファンサイト</p>
+    <nav>
+      <a href="index.html">YouTube</a>
+      <a href="whatsgoose.html">What's Goose</a>
+      <a href="members.html">Members</a>
+      <a href="schedule.html" class="active">Schedule</a>
+      <a href="about.html">About</a>
+    </nav>
+    <p class="page-desc">今後の予定</p>
+  </header>
+
+  <main class="schedule-card">
+    <ul class="schedule-list" id="scheduleList"></ul>
+    <div class="updated-at" id="updatedAt"></div>
+  </main>
+
+  <footer>
+    Goose Life - ファンが運営する非公式サイトです。公式および所属事務所とは一切関係ありません。
+    <div id="copyrightYear" style="margin-top: 6px;">© 2026 kokemaru</div>
+  </footer>
+
+  <script>
+    (function updateCopyrightYear() {
+      const el = document.getElementById('copyrightYear');
+      if (el) el.textContent = `© ${new Date().getFullYear()} kokemaru`;
+    })();
+
+    const DATA_URL = "https://raw.githubusercontent.com/glass3265/goose/main/schedules.json";
+
+    async function renderSchedule() {
+      const list = document.getElementById('scheduleList');
+      const updatedEl = document.getElementById('updatedAt');
+      try {
+        const res = await fetch(DATA_URL, { cache: 'no-store' });
+        const data = await res.json();
+        const items = (data.items || []).sort((a, b) => a.date.localeCompare(b.date));
+        list.innerHTML = items.map((item) => `
+          <li>
+            <a href="${item.url}" target="_blank" rel="noopener">
+              <span class="s-date">${item.date}</span>
+              <span class="s-artist">${item.artist}</span>
+              <span class="s-type">${item.type}</span>
+              <span class="s-place">${item.place || '-'}</span>
+              <span class="s-title">${item.title}</span>
+            </a>
+          </li>
+        `).join('');
+        if (data.updatedAt && updatedEl) {
+          updatedEl.textContent = `最終更新: ${new Date(data.updatedAt).toLocaleString('ja-JP')}`;
+        }
+      } catch {
+        list.innerHTML = '<li><a href="#">スケジュールを読み込めませんでした。</a></li>';
+      }
+    }
+    renderSchedule();
+  </script>
+</body>
+</html>
