@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 
-// 全公式ページ（トップ＋サブページ）
+// 全公式ページ（年なし日付を許可するページには allowNoYear: true を設定）
 const SOURCES = [
   // Play.Goose
   { artist: "Play.Goose", url: "https://playgoose.jp/live" },
   { artist: "Play.Goose", url: "https://playgoose.jp/news" },
   { artist: "Play.Goose", url: "https://playgoose.jp/discography" },
   // Back to the Holiday
-  { artist: "Back to the Holiday", url: "https://backtotheholiday.com/schedules/menu/147694" },
-  { artist: "Back to the Holiday", url: "https://backtotheholiday.com/events" },
+  { artist: "Back to the Holiday", url: "https://backtotheholiday.com/schedules/menu/147694", allowNoYear: true },
+  { artist: "Back to the Holiday", url: "https://backtotheholiday.com/events", allowNoYear: true },
   { artist: "Back to the Holiday", url: "https://backtotheholiday.com/contents/menu/147693" },
   // 関取花
   { artist: "関取花", url: "https://www.sekitorihana.com/live" },
@@ -27,13 +27,13 @@ const SOURCES = [
   // K.K.
   { artist: "K.K.", url: "https://linktr.ee/kudokimu" },
   // 中村千尋
-  { artist: "中村千尋", url: "https://nakamura-chihiro.com/schedule" },
+  { artist: "中村千尋", url: "https://nakamura-chihiro.com/schedule", allowNoYear: true },
   { artist: "中村千尋", url: "https://nakamura-chihiro.com/news" },
   { artist: "中村千尋", url: "https://nakamura-chihiro.com/blog/works" },
   // 齊藤ジョニー
   { artist: "齊藤ジョニー", url: "https://www.saitojohnny.net/schedule" },
   // 竹渕慶
-  { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182" },
+  { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182", allowNoYear: true },
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/contents/menu/65181" },
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/contents/menu/66148" }
 ];
@@ -54,14 +54,13 @@ function htmlToLines(html) {
     .filter(Boolean);
 }
 
-// 告知・グッズ・販売開始など、開催日ではないノイズを除外
 const IGNORE_RE =
   /UPDATE|受付開始|一般発売|販売開始|ラインナップ公開|オンライン販売|在庫限り|グッズ|チケット|生まれ。|交換日記|Member限定|ファンクラブ移行|GALLERY|Archive|当サイトに関して/i;
 
-// カテゴリラベルだけの行（タイトルとして使わない行）
-const CATEGORY_ONLY_RE = /^(ライブ|ラジオ|イベント|フェス|ワンマン|メディア|リリース|LIVE|EVENT|MEDIA|RELEASE|NEWS|ALL)$/i;
+const CATEGORY_ONLY_RE =
+  /^(ライブ|ラジオ|イベント|フェス|ワンマン|メディア|リリース|LIVE|EVENT|MEDIA|RELEASE|NEWS|ALL|\d{1,2}:\d{2})$/i;
 
-function extractDateInfo(line, currentYear, currentMonth) {
+function extractDateInfo(line, currentYear, currentMonth, allowNoYear) {
   // パターン1: YYYY/MM/DD, YYYY.MM.DD, YYYY年MM月DD日
   let m = line.match(/(202[6-9])[年./-]\s*(\d{1,2})[月./-]\s*(\d{1,2})(?:日)?(?:\s*[（(][月火水木金土日祝][）)])?/);
   if (m) {
@@ -72,17 +71,19 @@ function extractDateInfo(line, currentYear, currentMonth) {
     return { date: `${y}/${mo}/${d}`, rest };
   }
 
-  // パターン2: 年なし MM月DD日（曜日） または MM.DD(曜)
-  m = line.match(/^(\d{1,2})[月./]\s*(\d{1,2})(?:日)?\s*(?:[（(][月火水木金土日祝][）)])?/);
-  if (m) {
-    const moNum = Number(m[1]);
-    const dNum = Number(m[2]);
-    if (moNum >= 1 && moNum <= 12 && dNum >= 1 && dNum <= 31) {
-      const y = currentMonth >= 10 && moNum <= 6 ? currentYear + 1 : currentYear;
-      const mo = String(moNum).padStart(2, "0");
-      const d = String(dNum).padStart(2, "0");
-      const rest = line.replace(m[0], "").trim();
-      return { date: `${y}/${mo}/${d}`, rest };
+  // パターン2: 年なし（スケジュール専用ページのみ許可）
+  if (allowNoYear) {
+    m = line.match(/^(\d{1,2})[月./]\s*(\d{1,2})(?:日)?\s*(?:[（(][月火水木金土日祝][）)])?/);
+    if (m) {
+      const moNum = Number(m[1]);
+      const dNum = Number(m[2]);
+      if (moNum >= 1 && moNum <= 12 && dNum >= 1 && dNum <= 31) {
+        const y = currentMonth >= 10 && moNum <= 6 ? currentYear + 1 : currentYear;
+        const mo = String(moNum).padStart(2, "0");
+        const d = String(dNum).padStart(2, "0");
+        const rest = line.replace(m[0], "").trim();
+        return { date: `${y}/${mo}/${d}`, rest };
+      }
     }
   }
 
@@ -96,7 +97,7 @@ function guessType(text) {
   return "LIVE";
 }
 
-function pickTitleFromContext(lines, index, restOnSameLine, currentYear, currentMonth) {
+function pickTitleFromContext(lines, index, restOnSameLine, currentYear, currentMonth, allowNoYear) {
   if (restOnSameLine && restOnSameLine.length >= 4 && !CATEGORY_ONLY_RE.test(restOnSameLine)) {
     return restOnSameLine;
   }
@@ -104,7 +105,7 @@ function pickTitleFromContext(lines, index, restOnSameLine, currentYear, current
   for (let j = index + 1; j <= Math.min(index + 3, lines.length - 1); j++) {
     const l = lines[j];
     if (CATEGORY_ONLY_RE.test(l)) continue;
-    if (extractDateInfo(l, currentYear, currentMonth)) break;
+    if (extractDateInfo(l, currentYear, currentMonth, allowNoYear)) break;
     if (l.length >= 3) candidates.push(l);
   }
   return candidates.join(" ").trim();
@@ -130,11 +131,11 @@ async function fetchAndExtract(source, monthStart, currentYear, currentMonth) {
     const events = [];
 
     for (let i = 0; i < lines.length; i++) {
-      const info = extractDateInfo(lines[i], currentYear, currentMonth);
+      const info = extractDateInfo(lines[i], currentYear, currentMonth, Boolean(source.allowNoYear));
       if (!info || info.date < monthStart) continue;
 
-      const rawTitle = pickTitleFromContext(lines, i, info.rest, currentYear, currentMonth);
-      if (!rawTitle || rawTitle.length < 4) continue;
+      const rawTitle = pickTitleFromContext(lines, i, info.rest, currentYear, currentMonth, Boolean(source.allowNoYear));
+      if (!rawTitle || rawTitle.length < 4 || CATEGORY_ONLY_RE.test(rawTitle)) continue;
       if (IGNORE_RE.test(`${lines[i]} ${rawTitle}`)) continue;
 
       events.push({
@@ -159,10 +160,22 @@ async function fetchAndExtract(source, monthStart, currentYear, currentMonth) {
 function dedupeEvents(events) {
   const map = new Map();
   for (const e of events) {
-    const key = `${e.date}|${e.artist}|${e.title.replace(/\s+/g, "").toLowerCase().slice(0, 30)}`;
-    if (!map.has(key)) map.set(key, e);
+    // 同じ日付・アーティストで「同じタイトル」または片方が短い会場名行なら1件にまとめる
+    const key = `${e.date}|${e.artist}`;
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, [e]);
+      continue;
+    }
+    const isDup = existing.some(
+      (x) =>
+        x.title === e.title ||
+        x.title.includes(e.title.slice(0, 8)) ||
+        e.title.includes(x.title.slice(0, 8))
+    );
+    if (!isDup) existing.push(e);
   }
-  return Array.from(map.values());
+  return Array.from(map.values()).flat();
 }
 
 const todayStr = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }).replaceAll("-", "/");
