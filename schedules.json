@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2026-12-24T15:46:30.197Z",
+  "updatedAt": "2026-12-24T15:53:28.767Z",
   "reachability": [
     {
       "artist": "Play.Goose",
       "url": "https://playgoose.jp/live",
       "ok": true,
       "code": 200,
+      "mode": "playwright",
       "count": 0
     },
     {
@@ -13,13 +14,7 @@
       "url": "https://playgoose.jp/news",
       "ok": true,
       "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "Play.Goose",
-      "url": "https://playgoose.jp/discography",
-      "ok": true,
-      "code": 200,
+      "mode": "playwright",
       "count": 0
     },
     {
@@ -27,6 +22,7 @@
       "url": "https://backtotheholiday.com/schedules/menu/147694",
       "ok": true,
       "code": 200,
+      "mode": "playwright",
       "count": 0
     },
     {
@@ -34,13 +30,7 @@
       "url": "https://backtotheholiday.com/events",
       "ok": true,
       "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "Back to the Holiday",
-      "url": "https://backtotheholiday.com/contents/menu/147693",
-      "ok": true,
-      "code": 200,
+      "mode": "playwright",
       "count": 0
     },
     {
@@ -48,55 +38,15 @@
       "url": "https://www.sekitorihana.com/live",
       "ok": true,
       "code": 200,
+      "mode": "fetch",
       "count": 5
-    },
-    {
-      "artist": "関取花",
-      "url": "https://www.sekitorihana.com/media",
-      "ok": true,
-      "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "関取花",
-      "url": "https://www.sekitorihana.com/news",
-      "ok": true,
-      "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "関取花",
-      "url": "https://www.sekitorihana.com/works",
-      "ok": true,
-      "code": 200,
-      "count": 0
     },
     {
       "artist": "神田莉緒香",
       "url": "https://www.kandarioka.com/live/",
       "ok": true,
       "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "神田莉緒香",
-      "url": "https://www.kandarioka.com/media/",
-      "ok": true,
-      "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "神田莉緒香",
-      "url": "https://www.kandarioka.com/music/",
-      "ok": true,
-      "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "神田莉緒香",
-      "url": "https://www.kandarioka.com/",
-      "ok": true,
-      "code": 200,
+      "mode": "fetch",
       "count": 0
     },
     {
@@ -104,54 +54,23 @@
       "url": "https://migiwa.yokohama/live/",
       "ok": true,
       "code": 200,
+      "mode": "fetch",
       "count": 0
-    },
-    {
-      "artist": "竹澤汀",
-      "url": "https://migiwa.yokohama/news/",
-      "ok": true,
-      "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "竹澤汀",
-      "url": "https://migiwa.yokohama/discography/",
-      "ok": true,
-      "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "K.K.",
-      "url": "https://linktr.ee/kudokimu",
-      "ok": false,
-      "code": 406
     },
     {
       "artist": "中村千尋",
       "url": "https://nakamura-chihiro.com/schedule",
       "ok": true,
       "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "中村千尋",
-      "url": "https://nakamura-chihiro.com/news",
-      "ok": true,
-      "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "中村千尋",
-      "url": "https://nakamura-chihiro.com/blog/works",
-      "ok": true,
-      "code": 200,
-      "count": 0
+      "mode": "playwright",
+      "count": 5
     },
     {
       "artist": "齊藤ジョニー",
       "url": "https://www.saitojohnny.net/schedule",
       "ok": true,
       "code": 200,
+      "mode": "playwright",
       "count": 0
     },
     {
@@ -159,24 +78,19 @@
       "url": "https://keitakebuchi.bitfan.id/schedules/menu/65182",
       "ok": true,
       "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "竹渕慶",
-      "url": "https://keitakebuchi.bitfan.id/contents/menu/65181",
-      "ok": true,
-      "code": 200,
-      "count": 0
-    },
-    {
-      "artist": "竹渕慶",
-      "url": "https://keitakebuchi.bitfan.id/contents/menu/66148",
-      "ok": true,
-      "code": 200,
+      "mode": "playwright",
       "count": 0
     }
   ],
   "items": [
+    {
+      "date": "2026/12/04",
+      "artist": "中村千尋",
+      "type": "EVENT",
+      "place": "-",
+      "title": "(金) 八代会場「クリスマスマーケット熊本2026」",
+      "url": "https://nakamura-chihiro.com/schedule"
+    },
     {
       "date": "2026/12/05",
       "artist": "関取花",
@@ -184,6 +98,38 @@
       "place": "-",
       "title": "関取花 TOUR 2026「気づいたら始まっていた」福岡公演",
       "url": "https://www.sekitorihana.com/live"
+    },
+    {
+      "date": "2026/12/05",
+      "artist": "中村千尋",
+      "type": "EVENT",
+      "place": "-",
+      "title": "(土) 熊本駅会場「クリスマスマーケット熊本2026」",
+      "url": "https://nakamura-chihiro.com/schedule"
+    },
+    {
+      "date": "2026/12/22",
+      "artist": "中村千尋",
+      "type": "LIVE",
+      "place": "-",
+      "title": "(火) 熊本JAKE'sBAR「千尋食堂・熊本店」",
+      "url": "https://nakamura-chihiro.com/schedule"
+    },
+    {
+      "date": "2026/12/23",
+      "artist": "中村千尋",
+      "type": "EVENT",
+      "place": "-",
+      "title": "(水) 熊本駅会場「クリスマスマーケット熊本2026」",
+      "url": "https://nakamura-chihiro.com/schedule"
+    },
+    {
+      "date": "2026/12/25",
+      "artist": "中村千尋",
+      "type": "LIVE",
+      "place": "-",
+      "title": "(金) 「スナック中村」",
+      "url": "https://nakamura-chihiro.com/schedule"
     },
     {
       "date": "2026/12/27",
