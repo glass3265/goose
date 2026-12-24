@@ -22,6 +22,8 @@ const SOURCES = [
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182", allowNoYear: true, useBrowser: true }
 ];
 
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+
 const IGNORE_RE =
   /UPDATE|受付開始|一般発売|販売開始|ラインナップ公開|オンライン販売|在庫限り|グッズ|チケット|ボートレース|競馬|アーカイブ|過去|生まれ。|交換日記|Member限定|ファンクラブ移行|GALLERY|Archive|当サイトに関して/i;
 
@@ -125,5 +127,102 @@ async function fetchWithBrowser(browser, url) {
   const page = await browser.newPage({
     timezoneId: "Asia/Tokyo",
     locale: "ja-JP",
-    userAgent:
-      "Mozilla/5.0 (
+    userAgent: UA
+  });
+  try {
+    await page.goto(url, { waitUntil: "networkidle", timeout: 25000 });
+    await page.waitForTimeout(1500);
+    return await page.evaluate(() => document.body.innerText || "");
+  } finally {
+    await page.close();
+  }
+}
+
+async function fetchSource(source, browser, monthStart, currentYear, currentMonth) {
+  try {
+    let lines = [];
+    let code = 200;
+
+    if (source.useBrowser && browser) {
+      const bodyText = await fetchWithBrowser(browser, source.url);
+      lines = textToLines(bodyText);
+    } else {
+      const res = await fetch(source.url, {
+        signal: AbortSignal.timeout(12000),
+        headers: {
+          "User-Agent": UA,
+          "Accept-Language": "ja,en-US;q=0.9,en;q=0.8"
+        }
+      });
+      code = res.status;
+      if (!res.ok) {
+        return { status: { artist: source.artist, url: source.url, ok: false, code }, events: [] };
+      }
+      lines = htmlToLines(await res.text());
+    }
+
+    const events = parseLinesToEvents(lines, source, monthStart, currentYear, currentMonth);
+    return {
+      status: {
+        artist: source.artist,
+        url: source.url,
+        ok: true,
+        code,
+        mode: source.useBrowser ? "playwright" : "fetch",
+        count: events.length
+      },
+      events
+    };
+  } catch {
+    return { status: { artist: source.artist, url: source.url, ok: false, code: 0 }, events: [] };
+  }
+}
+
+function dedupeEvents(events) {
+  const map = new Map();
+  for (const e of events) {
+    const key = `${e.date}|${e.artist}`;
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, [e]);
+      continue;
+    }
+    const isDup = existing.some(
+      (x) =>
+        x.title === e.title ||
+        x.title.includes(e.title.slice(0, 8)) ||
+        e.title.includes(x.title.slice(0, 8))
+    );
+    if (!isDup) existing.push(e);
+  }
+  return Array.from(map.values()).flat();
+}
+
+const todayStr = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }).replaceAll("-", "/");
+const currentYear = Number(todayStr.slice(0, 4));
+const currentMonth = Number(todayStr.slice(5, 7));
+const monthStart = `${todayStr.slice(0, 7)}/01`;
+
+const browser = await chromium.launch({ headless: true });
+const reachability = [];
+let collected = [];
+
+try {
+  for (const s of SOURCES) {
+    const { status, events } = await fetchSource(s, browser, monthStart, currentYear, currentMonth);
+    reachability.push(status);
+    collected = collected.concat(events);
+  }
+} finally {
+  await browser.close();
+}
+
+const items = dedupeEvents(collected.filter((e) => e.date >= monthStart)).sort((a, b) =>
+  a.date.localeCompare(b.date)
+);
+
+await fs.writeFile(
+  "schedules.json",
+  `${JSON.stringify({ updatedAt: new Date().toISOString(), reachability, items }, null, 2)}\n`,
+  "utf8"
+);
