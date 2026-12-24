@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T15:42:08.862Z",
+  "updatedAt": "2026-12-24T15:46:30.197Z",
   "reachability": [
     {
       "artist": "Play.Goose",
@@ -123,9 +123,8 @@
     {
       "artist": "K.K.",
       "url": "https://linktr.ee/kudokimu",
-      "ok": true,
-      "code": 200,
-      "count": 0
+      "ok": false,
+      "code": 406
     },
     {
       "artist": "中村千尋",
