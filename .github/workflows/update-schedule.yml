@@ -18,12 +18,12 @@ jobs:
           node-version: "20"
       - run: node scripts/fetch-schedules.mjs
       - run: |
-          if git diff --quiet schedules.json; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
             echo "No changes"
           else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add schedules.json
             git commit -m "chore: update schedules.json"
             git push
           fi
