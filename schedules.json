@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T15:39:10.731Z",
+  "updatedAt": "2026-12-24T15:42:08.862Z",
   "reachability": [
     {
       "artist": "Play.Goose",
@@ -41,7 +41,7 @@
       "url": "https://backtotheholiday.com/contents/menu/147693",
       "ok": true,
       "code": 200,
-      "count": 1
+      "count": 0
     },
     {
       "artist": "関取花",
@@ -55,14 +55,14 @@
       "url": "https://www.sekitorihana.com/media",
       "ok": true,
       "code": 200,
-      "count": 3
+      "count": 0
     },
     {
       "artist": "関取花",
       "url": "https://www.sekitorihana.com/news",
       "ok": true,
       "code": 200,
-      "count": 2
+      "count": 0
     },
     {
       "artist": "関取花",
@@ -83,7 +83,7 @@
       "url": "https://www.kandarioka.com/media/",
       "ok": true,
       "code": 200,
-      "count": 8
+      "count": 0
     },
     {
       "artist": "神田莉緒香",
@@ -97,7 +97,7 @@
       "url": "https://www.kandarioka.com/",
       "ok": true,
       "code": 200,
-      "count": 1
+      "count": 0
     },
     {
       "artist": "竹澤汀",
@@ -123,8 +123,9 @@
     {
       "artist": "K.K.",
       "url": "https://linktr.ee/kudokimu",
-      "ok": false,
-      "code": 406
+      "ok": true,
+      "code": 200,
+      "count": 0
     },
     {
       "artist": "中村千尋",
@@ -186,30 +187,6 @@
       "url": "https://www.sekitorihana.com/live"
     },
     {
-      "date": "2026/12/05",
-      "artist": "関取花",
-      "type": "LIVE",
-      "place": "-",
-      "title": "福岡 ROOMS",
-      "url": "https://www.sekitorihana.com/news"
-    },
-    {
-      "date": "2026/12/10",
-      "artist": "神田莉緒香",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "、12/17(土)、12/28(水) ボートレースびわこ公式チャンネルに出演。是非チェックを！",
-      "url": "https://www.kandarioka.com/media/"
-    },
-    {
-      "date": "2026/12/23",
-      "artist": "Back to the Holiday",
-      "type": "LIVE",
-      "place": "-",
-      "title": "12:00",
-      "url": "https://backtotheholiday.com/contents/menu/147693"
-    },
-    {
       "date": "2026/12/27",
       "artist": "関取花",
       "type": "LIVE",
@@ -218,36 +195,12 @@
       "url": "https://www.sekitorihana.com/live"
     },
     {
-      "date": "2026/12/27",
-      "artist": "関取花",
-      "type": "LIVE",
-      "place": "-",
-      "title": "東京 大手町三井ホール ( BAND SET）",
-      "url": "https://www.sekitorihana.com/news"
-    },
-    {
-      "date": "2026/12/30",
-      "artist": "神田莉緒香",
-      "type": "LIVE",
-      "place": "-",
-      "title": "2026年ラストライブ開催！",
-      "url": "https://www.kandarioka.com/"
-    },
-    {
       "date": "2027/01/21",
       "artist": "関取花",
       "type": "LIVE",
       "place": "-",
       "title": "THE SUN ALSO RISES vol.425",
       "url": "https://www.sekitorihana.com/live"
-    },
-    {
-      "date": "2027/01/23",
-      "artist": "神田莉緒香",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "16:00~ 佐賀競馬公式YouTubeチャンネルに出演します",
-      "url": "https://www.kandarioka.com/media/"
     },
     {
       "date": "2027/02/10",
@@ -264,78 +217,6 @@
       "place": "-",
       "title": "w/片平里菜 \"FROM EAST END\" at 弘前",
       "url": "https://www.sekitorihana.com/live"
-    },
-    {
-      "date": "2027/02/12",
-      "artist": "神田莉緒香",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "佐賀競馬公式YouTubeチャンネルに出演します。第1回総長大賞典＃11 ぜひチェックを！",
-      "url": "https://www.kandarioka.com/media/"
-    },
-    {
-      "date": "2027/03/17",
-      "artist": "神田莉緒香",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "19時～20時 生放送",
-      "url": "https://www.kandarioka.com/media/"
-    },
-    {
-      "date": "2027/04/05",
-      "artist": "神田莉緒香",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "、5/13(土)、5/18(木)、5/31(水)の4日 ボートレースびわこ公式チャンネルに出演します！",
-      "url": "https://www.kandarioka.com/media/"
-    },
-    {
-      "date": "2027/04/15",
-      "artist": "神田莉緒香",
-      "type": "MEDIA",
-      "place": "-",
-      "title": ",4/22の放送回の予定です。ぜひチェックを！",
-      "url": "https://www.kandarioka.com/media/"
-    },
-    {
-      "date": "2027/04/16",
-      "artist": "神田莉緒香",
-      "type": "LIVE",
-      "place": "-",
-      "title": "「元グースハウス2人で飲んだら本性あらわになり過ぎた【神田莉緒香】」",
-      "url": "https://www.kandarioka.com/media/"
-    },
-    {
-      "date": "2027/05/06",
-      "artist": "神田莉緒香",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "佐賀競馬公式チャンネルに出演します！ぜひチェックを！",
-      "url": "https://www.kandarioka.com/media/"
-    },
-    {
-      "date": "2027/05/24",
-      "artist": "関取花",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "Lucky FM 茨城放送 レバレジーズ presents MUSIC COUNTDOWN 10&10に関取花が出演！",
-      "url": "https://www.sekitorihana.com/media"
-    },
-    {
-      "date": "2027/05/24",
-      "artist": "関取花",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "Lucky FM 茨城放送にて15:00～17:00オンエア！ オズワルド さんがお届けする洋楽・邦楽2時間カウントダウン番組です。",
-      "url": "https://www.sekitorihana.com/media"
-    },
-    {
-      "date": "2027/06/23",
-      "artist": "関取花",
-      "type": "MEDIA",
-      "place": "-",
-      "title": "「TOKYO SPEAKEASY」に関取花が出演！",
-      "url": "https://www.sekitorihana.com/media"
     }
   ]
 }
