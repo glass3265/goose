@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T14:15:38.879Z",
+  "updatedAt": "2026-12-24T14:32:37.190Z",
   "reachability": [
     {
       "artist": "Play.Goose",
@@ -17,19 +17,19 @@
       "code": 200
     },
     {
-      "artist": "神田莉緒香",
-      "ok": true,
-      "code": 200
-    },
-    {
       "artist": "竹澤汀",
       "ok": true,
       "code": 200
     },
     {
-      "artist": "K.K.",
-      "ok": false,
-      "code": 406
+      "artist": "竹渕慶",
+      "ok": true,
+      "code": 200
+    },
+    {
+      "artist": "神田莉緒香",
+      "ok": true,
+      "code": 200
     },
     {
       "artist": "中村千尋",
@@ -42,12 +42,44 @@
       "code": 200
     },
     {
-      "artist": "竹渕慶",
-      "ok": true,
-      "code": 200
+      "artist": "K.K.",
+      "ok": false,
+      "code": 406
     }
   ],
   "items": [
+    {
+      "date": "2026/12/10",
+      "artist": "関取花",
+      "type": "LIVE",
+      "place": "-",
+      "title": "w/片平里菜 \"FROM EAST END\" at 弘前",
+      "url": "https://www.sekitorihana.com/"
+    },
+    {
+      "date": "2026/12/10",
+      "artist": "関取花",
+      "type": "LIVE",
+      "place": "-",
+      "title": "w/片平里菜 \"FROM EAST END\" at 宮古",
+      "url": "https://www.sekitorihana.com/"
+    },
+    {
+      "date": "2026/12/16",
+      "artist": "神田莉緒香",
+      "type": "LIVE",
+      "place": "-",
+      "title": "12/30(水) 2026年ラストライブ「 歩数 ／ Tempo 」配信チケット販売開始！",
+      "url": "https://www.kandarioka.com/"
+    },
+    {
+      "date": "2026/12/22",
+      "artist": "神田莉緒香",
+      "type": "LIVE",
+      "place": "-",
+      "title": "12/30(水)2026年ラストライブ「 歩数 ／ Tempo 」会場販売グッズラインナップ公開！",
+      "url": "https://www.kandarioka.com/"
+    },
     {
       "date": "2026/12/30",
       "artist": "神田莉緒香",
