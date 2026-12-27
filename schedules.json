@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T21:29:38.479Z",
+  "updatedAt": "2026-12-27T21:30:02.321Z",
   "reachability": [
     {
       "artist": "Play.Goose",
@@ -39,7 +39,7 @@
       "ok": true,
       "code": 200,
       "mode": "fetch",
-      "count": 5
+      "count": 6
     },
     {
       "artist": "神田莉緒香",
@@ -159,6 +159,14 @@
       "type": "LIVE",
       "place": "-",
       "title": "w/片平里菜 \"FROM EAST END\" at 弘前",
+      "url": "https://www.sekitorihana.com/live"
+    },
+    {
+      "date": "2027/04/25",
+      "artist": "関取花",
+      "type": "EVENT",
+      "place": "-",
+      "title": "「10周年だョ！全員集合〜独演会〜」 ワンマン イベント",
       "url": "https://www.sekitorihana.com/live"
     }
   ]
