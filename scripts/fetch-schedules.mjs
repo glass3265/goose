@@ -10,14 +10,14 @@ const SOURCES = [
   { artist: "Back to the Holiday", url: "https://backtotheholiday.com/schedules/menu/147694", browser: true, noYear: true },
   { artist: "Back to the Holiday", url: "https://backtotheholiday.com/events", browser: true, noYear: true },
   { artist: "関取花", url: "https://www.sekitorihana.com/live" },
-  { artist: "神田莉緒香", url: "https://www.kandarioka.com/live/", noYear: true },
+  { artist: "神田莉緒香", url: "https://www.kandarioka.com/live/", browser: true, noYear: true },
   { artist: "竹澤汀", url: "https://migiwa.yokohama/live/", noYear: true },
   { artist: "中村千尋", url: "https://nakamura-chihiro.com/schedule", browser: true, noYear: true },
   { artist: "齊藤ジョニー", url: "https://www.saitojohnny.net/schedule", browser: true },
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182", browser: true, noYear: true }
 ];
 
-// 「2026」「12」「/」「30」のように別行に分かれた日付を「2026/12/30」にまとめる
+// 「2026」「12」「/」「30」や「2026」「12/30」のように分かれた日付を「2026/12/30」にまとめる
 function joinSplitDates(lines) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
@@ -29,6 +29,9 @@ function joinSplitDates(lines) {
       const [m, day] = b.split("/").map((s) => s.trim().padStart(2, "0"));
       out.push(`${a}/${m}/${day}`);
       i += 1;
+    } else if (/^202[6-9]$/.test(a) && /^\d{1,2}$/.test(b) && /^\d{1,2}$/.test(c)) {
+      out.push(`${a}/${b.padStart(2, "0")}/${c.padStart(2, "0")}`);
+      i += 2;
     } else {
       out.push(a);
     }
