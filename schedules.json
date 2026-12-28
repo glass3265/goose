@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T02:46:50.448Z",
+  "updatedAt": "2026-12-28T03:02:11.138Z",
   "reachability": [
     {
       "artist": "Play.Goose",
@@ -53,9 +53,8 @@
     {
       "artist": "齊藤ジョニー",
       "url": "https://www.saitojohnny.net/schedule",
-      "ok": true,
-      "code": 200,
-      "count": 0
+      "ok": false,
+      "code": 0
     },
     {
       "artist": "竹渕慶",
@@ -69,7 +68,7 @@
     {
       "date": "2026/12/05",
       "artist": "関取花",
-      "place": "-",
+      "place": "福岡 ROOMS",
       "title": "関取花 TOUR 2026「気づいたら始まっていた」福岡公演",
       "url": "https://www.sekitorihana.com/live/2477"
     },
@@ -111,7 +110,7 @@
     {
       "date": "2026/12/27",
       "artist": "関取花",
-      "place": "-",
+      "place": "東京 大手町三井ホール",
       "title": "関取花 TOUR 2026「気づいたら始まっていた」東京公演（BAND SET）",
       "url": "https://www.sekitorihana.com/live/2478"
     },
@@ -132,7 +131,7 @@
     {
       "date": "2027/01/21",
       "artist": "関取花",
-      "place": "-",
+      "place": "F.A.D YOKOHAMA",
       "title": "THE SUN ALSO RISES vol.425",
       "url": "https://www.sekitorihana.com/live/2555"
     },
@@ -160,21 +159,21 @@
     {
       "date": "2027/02/10",
       "artist": "関取花",
-      "place": "-",
+      "place": "KLUB COUNTER ACTION 宮古",
       "title": "w/片平里菜 “FROM EAST END” at 宮古",
       "url": "https://www.sekitorihana.com/live/2586"
     },
     {
       "date": "2027/02/11",
       "artist": "関取花",
-      "place": "-",
+      "place": "弘前KEEP THE BEAT",
       "title": "w/片平里菜 “FROM EAST END” at 弘前",
       "url": "https://www.sekitorihana.com/live/2588"
     },
     {
       "date": "2027/04/25",
       "artist": "関取花",
-      "place": "-",
+      "place": "横浜にぎわい座 芸能ホール",
       "title": "「10周年だョ！全員集合〜独演会〜」",
       "url": "https://www.sekitorihana.com/live/2594"
     }
