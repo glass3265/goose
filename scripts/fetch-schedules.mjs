@@ -5,7 +5,6 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const IGNORE_RE = /UPDATE|受付開始|一般発売|販売開始|オンライン販売|在庫限り|グッズ|チケット|ボートレース|競馬|アーカイブ|Member限定|当サイトに関して/i;
 const SKIP_TITLE_RE = /^(ライブ|ラジオ|イベント|フェス|ワンマン|メディア|リリース|LIVE|EVENT|MEDIA|RELEASE|NEWS|ALL|\d{1,2}:\d{2})$/i;
 
-// 必要なときだけ noYear（年なし日付許可）や crawl（記事リンク巡回）を付ける
 const SOURCES = [
   { artist: "Play.Goose", url: "https://playgoose.jp/news", browser: true, crawl: /\/news\/\d+\/?$/ },
   { artist: "Back to the Holiday", url: "https://backtotheholiday.com/schedules/menu/147694", browser: true, noYear: true },
@@ -28,7 +27,7 @@ const stripHtml = (html) =>
       .replace(/<[^>]+>|&nbsp;|&amp;/g, " ")
   );
 
-function parseDate(line, year, month, noYear) {
+function parseDate(line, year, month, noYear, exactYear = false) {
   let m = line.match(/(202[6-9])[年./-]\s*(\d{1,2})[月./-]\s*(\d{1,2})日?(?:\s*[（(][月火水木金土日祝][）)])?/);
   if (m) return { date: `${m[1]}/${m[2].padStart(2, "0")}/${m[3].padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
   if (!noYear) return null;
@@ -36,7 +35,7 @@ function parseDate(line, year, month, noYear) {
   if (!m) return null;
   const mo = Number(m[1]), day = Number(m[2]);
   if (mo < 1 || mo > 12 || day < 1 || day > 31) return null;
-  const y = month >= 10 && mo <= 6 ? year + 1 : year;
+  const y = exactYear ? year : (month >= 10 && mo <= 6 ? year + 1 : year);
   return { date: `${y}/${String(mo).padStart(2, "0")}/${String(day).padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
 }
 
@@ -46,18 +45,20 @@ const guessType = (text) =>
     : /フェス|イベント|まつり|祭り|トーク|クリスマスマーケット|ワンマン/i.test(text) ? "EVENT"
     : "LIVE";
 
-function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
+function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", exactYear = false) {
   const events = [];
+  const cleanFixed = fixedTitle.replace(/\s*\|\s*.*$/, "").trim();
   for (let i = 0; i < lines.length; i++) {
-    const d = parseDate(lines[i], year, month, Boolean(src.noYear));
+    const d = parseDate(lines[i], year, month, Boolean(src.noYear), exactYear);
     if (!d || d.date < monthStart) continue;
 
-    const next = lines.slice(i + 1, i + 4).filter((l) => !SKIP_TITLE_RE.test(l) && !parseDate(l, year, month, Boolean(src.noYear)));
-    const raw = fixedTitle || (d.rest.length >= 4 && !SKIP_TITLE_RE.test(d.rest) ? d.rest : next.join(" "));
+    const next = lines.slice(i + 1, i + 4).filter((l) => !SKIP_TITLE_RE.test(l) && !parseDate(l, year, month, Boolean(src.noYear), exactYear));
+    const raw = cleanFixed || (d.rest.length >= 4 && !SKIP_TITLE_RE.test(d.rest) ? d.rest : next.join(" "));
     const title = raw.replace(/^[（(][月火水木金土日祝][）)]\s*/, "").trim();
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
-    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place: fixedTitle ? d.rest.slice(0, 50) || "-" : "-", title: title.slice(0, 90), url: src.url });
+    const place = fixedTitle ? d.rest.replace(/^[@＠]\s*/, "").trim().slice(0, 50) || "-" : "-";
+    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place, title: title.slice(0, 90), url: src.url });
   }
   return events;
 }
@@ -101,7 +102,7 @@ try {
         for (const u of targets) {
           const sub = await readPage(browser, u, true);
           const subYear = Number((sub.lines.join(" ").match(/(202[6-9])年/)?.[1]) || year);
-          events = events.concat(extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, subYear, month, sub.title));
+          events = events.concat(extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, subYear, month, sub.title, true));
         }
       }
       reachability.push({ artist: src.artist, url: src.url, ok: true, code: top.code, count: events.length });
