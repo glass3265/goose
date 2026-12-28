@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T21:30:02.321Z",
+  "updatedAt": "2026-12-28T00:28:55.417Z",
   "reachability": [
     {
       "artist": "Play.Goose",
@@ -68,8 +68,10 @@
     {
       "artist": "齊藤ジョニー",
       "url": "https://www.saitojohnny.net/schedule",
-      "ok": false,
-      "code": 0
+      "ok": true,
+      "code": 200,
+      "mode": "playwright",
+      "count": 0
     },
     {
       "artist": "竹渕慶",
