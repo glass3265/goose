@@ -9,7 +9,7 @@ const SOURCES = [
   { artist: "Play.Goose", url: "https://playgoose.jp/news", browser: true, crawl: /\/news\/\d+\/?$/ },
   { artist: "Back to the Holiday", url: "https://backtotheholiday.com/schedules/menu/147694", browser: true, noYear: true },
   { artist: "Back to the Holiday", url: "https://backtotheholiday.com/events", browser: true, noYear: true },
-  { artist: "関取花", url: "https://www.sekitorihana.com/live" },
+  { artist: "関取花", url: "https://www.sekitorihana.com/live", browser: true },
   { artist: "神田莉緒香", url: "https://www.kandarioka.com/live/", browser: true, noYear: true },
   { artist: "竹澤汀", url: "https://migiwa.yokohama/live/", noYear: true },
   { artist: "中村千尋", url: "https://nakamura-chihiro.com/schedule", browser: true, noYear: true },
