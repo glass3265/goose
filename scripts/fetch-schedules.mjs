@@ -77,16 +77,28 @@ function findEventUrl(title, linkItems, fallbackUrl) {
   return hit ? hit.href : fallbackUrl;
 }
 
-// 個別ページ本文に明記されている「会場」「場所」などの行だけを抜く（推測はしない）
+function cleanVenue(raw) {
+  return raw
+    .replace(/[（(][^）)]*(?:都|道|府|県|市|区|町|村|ビル|階|駅|徒歩)[^）)]*[）)]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// 個別ページ本文に明記されている会場名だけを拾う（住所・推測は除外）
 function extractPlaceFromLines(lines) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const m = line.match(/^(?:【\s*(?:会場|場所|VENUE|PLACE)\s*】|(?:会場|場所|VENUE|PLACE)\s*[:：])\s*(.*)$/i);
+    const m = line.match(/^(?:[【\[［]\s*(?:会場|場所|VENUE|PLACE)\s*[】\]］]|(?:会\s*場|場\s*所|VENUE|PLACE)\s*[:：])\s*(.*)$/i);
     if (m) {
-      const value = (m[1] || lines[i + 1] || "").trim();
+      const value = cleanVenue(m[1] || lines[i + 1] || "");
       if (value && value.length >= 2 && !/^(日程|日時|時間|開場|開演|OPEN|START|チケット|料金|問)/i.test(value)) {
-        return value.slice(0, 60);
+        return value.slice(0, 50);
       }
+    }
+    const bulletVenue = line.match(/^[・●]\s*([^（(]+会場[^）)]*)[（(]([^）)]+)[）)]/);
+    if (bulletVenue) {
+      const value = cleanVenue(`${bulletVenue[1]}（${bulletVenue[2]}）`);
+      if (value) return value.slice(0, 50);
     }
   }
   return "-";
@@ -109,7 +121,7 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", lin
     const title = raw.replace(/^[（(][月火水木金土日祝][）)]\s*/, "").trim();
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
-    const place = fixedTitle ? d.rest.replace(/^[@＠]\s*/, "").trim().slice(0, 50) || "-" : "-";
+    const place = fixedTitle ? cleanVenue(d.rest.replace(/^[@＠]\s*/, "")).slice(0, 50) || "-" : "-";
     const url = fixedTitle ? src.url : findEventUrl(title, linkItems, src.url);
     events.push({ date: d.date, artist: src.artist, place, title: title.slice(0, 90), url });
   }
@@ -161,7 +173,6 @@ try {
           events = events.concat(extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, year, month, sub.title));
         }
       } else {
-        // 個別イベントページがある場合は、そこを見に行って明記された会場名だけを拾う
         const detailCache = new Map();
         for (const ev of events) {
           if (ev.place !== "-" || !ev.url || ev.url === src.url) continue;
