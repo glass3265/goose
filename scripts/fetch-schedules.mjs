@@ -78,7 +78,7 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
     if (!d || d.date < monthStart) continue;
 
     const next = lines.slice(i + 1, i + 4).filter((l) => !SKIP_TITLE_RE.test(l) && !parseDate(l, year, month, Boolean(src.noYear)));
-    const raw = cleanFixed || (d.rest.length >= 4 && !SKIP_TITLE_RE.test(d.rest) ? d.rest : next.join(" "));
+    const raw = cleanFixed || (d.rest.length >= 4 && !SKIP_TITLE_RE.test(d.rest) ? d.rest : (next[0] || ""));
     const title = raw.replace(/^[（(][月火水木金土日祝][）)]\s*/, "").trim();
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
