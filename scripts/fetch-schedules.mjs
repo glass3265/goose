@@ -77,6 +77,21 @@ function findEventUrl(title, linkItems, fallbackUrl) {
   return hit ? hit.href : fallbackUrl;
 }
 
+// 個別ページ本文に明記されている「会場」「場所」などの行だけを抜く（推測はしない）
+function extractPlaceFromLines(lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const m = line.match(/^(?:【\s*(?:会場|場所|VENUE|PLACE)\s*】|(?:会場|場所|VENUE|PLACE)\s*[:：])\s*(.*)$/i);
+    if (m) {
+      const value = (m[1] || lines[i + 1] || "").trim();
+      if (value && value.length >= 2 && !/^(日程|日時|時間|開場|開演|OPEN|START|チケット|料金|問)/i.test(value)) {
+        return value.slice(0, 60);
+      }
+    }
+  }
+  return "-";
+}
+
 function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", linkItems = []) {
   const events = [];
   const cleanFixed = fixedTitle.replace(/\s*\|\s*.*$/, "").trim();
@@ -144,6 +159,21 @@ try {
         for (const u of targets) {
           const sub = await readPage(browser, u, true);
           events = events.concat(extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, year, month, sub.title));
+        }
+      } else {
+        // 個別イベントページがある場合は、そこを見に行って明記された会場名だけを拾う
+        const detailCache = new Map();
+        for (const ev of events) {
+          if (ev.place !== "-" || !ev.url || ev.url === src.url) continue;
+          if (!detailCache.has(ev.url)) {
+            try {
+              const detail = await readPage(browser, ev.url, true);
+              detailCache.set(ev.url, detail.ok ? extractPlaceFromLines(detail.lines) : "-");
+            } catch {
+              detailCache.set(ev.url, "-");
+            }
+          }
+          ev.place = detailCache.get(ev.url);
         }
       }
       reachability.push({ artist: src.artist, url: src.url, ok: true, code: top.code, count: events.length });
