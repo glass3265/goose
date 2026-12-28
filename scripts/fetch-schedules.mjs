@@ -17,7 +17,26 @@ const SOURCES = [
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182", browser: true, noYear: true }
 ];
 
-const toLines = (text) => text.split(/\r?\n/).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+// 「2026」「12」「/」「30」のように別行に分かれた日付を「2026/12/30」にまとめる
+function joinSplitDates(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const a = lines[i], b = lines[i + 1], c = lines[i + 2], d = lines[i + 3];
+    if (/^202[6-9]$/.test(a) && /^\d{1,2}$/.test(b) && c === "/" && /^\d{1,2}$/.test(d)) {
+      out.push(`${a}/${b.padStart(2, "0")}/${d.padStart(2, "0")}`);
+      i += 3;
+    } else if (/^202[6-9]$/.test(a) && /^\d{1,2}\s*\/\s*\d{1,2}$/.test(b)) {
+      const [m, day] = b.split("/").map((s) => s.trim().padStart(2, "0"));
+      out.push(`${a}/${m}/${day}`);
+      i += 1;
+    } else {
+      out.push(a);
+    }
+  }
+  return out;
+}
+
+const toLines = (text) => joinSplitDates(text.split(/\r?\n/).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean));
 
 const stripHtml = (html) =>
   toLines(
