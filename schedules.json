@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T02:12:36.177Z",
+  "updatedAt": "2026-12-28T02:21:37.072Z",
   "reachability": [
     {
       "artist": "Play.Goose",
@@ -72,7 +72,7 @@
       "type": "LIVE",
       "place": "-",
       "title": "関取花 TOUR 2026「気づいたら始まっていた」福岡公演",
-      "url": "https://www.sekitorihana.com/live"
+      "url": "https://www.sekitorihana.com/live/2477"
     },
     {
       "date": "2026/12/27",
@@ -80,7 +80,7 @@
       "type": "LIVE",
       "place": "-",
       "title": "関取花 TOUR 2026「気づいたら始まっていた」東京公演（BAND SET）",
-      "url": "https://www.sekitorihana.com/live"
+      "url": "https://www.sekitorihana.com/live/2478"
     },
     {
       "date": "2026/12/30",
@@ -104,7 +104,7 @@
       "type": "LIVE",
       "place": "-",
       "title": "THE SUN ALSO RISES vol.425",
-      "url": "https://www.sekitorihana.com/live"
+      "url": "https://www.sekitorihana.com/live/2555"
     },
     {
       "date": "2027/01/24",
@@ -135,16 +135,16 @@
       "artist": "関取花",
       "type": "LIVE",
       "place": "-",
-      "title": "w/片平里菜 \"FROM EAST END\" at 宮古",
-      "url": "https://www.sekitorihana.com/live"
+      "title": "w/片平里菜 “FROM EAST END” at 宮古",
+      "url": "https://www.sekitorihana.com/live/2586"
     },
     {
       "date": "2027/02/11",
       "artist": "関取花",
       "type": "LIVE",
       "place": "-",
-      "title": "w/片平里菜 \"FROM EAST END\" at 弘前",
-      "url": "https://www.sekitorihana.com/live"
+      "title": "w/片平里菜 “FROM EAST END” at 弘前",
+      "url": "https://www.sekitorihana.com/live/2588"
     },
     {
       "date": "2027/04/25",
@@ -152,7 +152,7 @@
       "type": "LIVE",
       "place": "-",
       "title": "「10周年だョ！全員集合〜独演会〜」",
-      "url": "https://www.sekitorihana.com/live"
+      "url": "https://www.sekitorihana.com/live/2594"
     }
   ]
 }
