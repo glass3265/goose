@@ -17,7 +17,7 @@ const SOURCES = [
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182", browser: true, noYear: true }
 ];
 
-// 「2026」「12」「/」「30」や「2026」「12/30」のように分かれた日付を「2026/12/30」にまとめる
+// 「2026」「12」「/」「30」や「2026」「12 30」のように分かれた日付を「2026/12/30」にまとめる
 function joinSplitDates(lines) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
@@ -25,9 +25,9 @@ function joinSplitDates(lines) {
     if (/^202[6-9]$/.test(a) && /^\d{1,2}$/.test(b) && c === "/" && /^\d{1,2}$/.test(d)) {
       out.push(`${a}/${b.padStart(2, "0")}/${d.padStart(2, "0")}`);
       i += 3;
-    } else if (/^202[6-9]$/.test(a) && /^\d{1,2}\s*\/\s*\d{1,2}$/.test(b)) {
-      const [m, day] = b.split("/").map((s) => s.trim().padStart(2, "0"));
-      out.push(`${a}/${m}/${day}`);
+    } else if (/^202[6-9]$/.test(a) && /^(\d{1,2})[\s/]+(\d{1,2})$/.test(b)) {
+      const [, m, day] = b.match(/^(\d{1,2})[\s/]+(\d{1,2})$/);
+      out.push(`${a}/${m.padStart(2, "0")}/${day.padStart(2, "0")}`);
       i += 1;
     } else if (/^202[6-9]$/.test(a) && /^\d{1,2}$/.test(b) && /^\d{1,2}$/.test(c)) {
       out.push(`${a}/${b.padStart(2, "0")}/${c.padStart(2, "0")}`);
@@ -46,7 +46,10 @@ const stripHtml = (html) =>
     html
       .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "\n")
       .replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6]|dt|dd|a)>/gi, "\n")
-      .replace(/<[^>]+>|&nbsp;|&amp;/g, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&#8220;|&#8221;/g, '"')
+      .replace(/&#8217;|&#39;/g, "'")
+      .replace(/&nbsp;|&amp;/g, " ")
   );
 
 function parseDate(line, year, month, noYear) {
