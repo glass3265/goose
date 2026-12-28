@@ -66,12 +66,6 @@ function parseDate(line, year, month, noYear) {
   return { date: `${y}/${String(mo).padStart(2, "0")}/${String(day).padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
 }
 
-const guessType = (text) =>
-  /リリース|発売|album|single|配信/i.test(text) ? "RELEASE"
-    : /出演|放送|テレビ|ラジオ|メディア|FM|RKK|RKB|RSK/i.test(text) ? "MEDIA"
-    : /フェス|イベント|まつり|祭り|トーク|クリスマスマーケット|ワンマン/i.test(text) ? "EVENT"
-    : "LIVE";
-
 function findEventUrl(title, linkItems, fallbackUrl) {
   const norm = (s) => s.replace(/\s+/g, "").trim();
   const target = norm(title);
@@ -102,7 +96,7 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", lin
 
     const place = fixedTitle ? d.rest.replace(/^[@＠]\s*/, "").trim().slice(0, 50) || "-" : "-";
     const url = fixedTitle ? src.url : findEventUrl(title, linkItems, src.url);
-    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place, title: title.slice(0, 90), url });
+    events.push({ date: d.date, artist: src.artist, place, title: title.slice(0, 90), url });
   }
   return events;
 }
