@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 const IGNORE_RE = /UPDATE|受付開始|一般発売|販売開始|オンライン販売|在庫限り|グッズ|チケット|ボートレース|競馬|アーカイブ|Member限定|当サイトに関して/i;
 const SKIP_TITLE_RE = /^(ライブ|ラジオ|イベント|フェス|ワンマン|メディア|リリース|LIVE|EVENT|MEDIA|RELEASE|NEWS|ALL|\d{1,2}:\d{2})$/i;
+const PREF_RE = /(北海道|東京都|大阪府|京都府|.{2,3}県)/;
 
 const SOURCES = [
   { artist: "Play.Goose", url: "https://playgoose.jp/news", browser: true, crawl: /\/news\/\d+\/?$/ },
@@ -16,6 +17,32 @@ const SOURCES = [
   { artist: "齊藤ジョニー", url: "https://www.saitojohnny.net/schedule", browser: true },
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182", browser: true, noYear: true }
 ];
+
+const prefCache = new Map();
+
+async function resolvePref(queryText) {
+  const direct = queryText.match(PREF_RE)?.[1];
+  if (direct) return direct;
+
+  const q = queryText.replace(/[（(][^）)]*[）)]/g, " ").replace(/[@＠]/g, " ").trim();
+  if (!q || q.length < 2) return "";
+  if (prefCache.has(q)) return prefCache.get(q);
+
+  try {
+    const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`, {
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!res.ok) return prefCache.set(q, "").get(q);
+    const list = await res.json();
+    const title = list?.[0]?.properties?.title || "";
+    const pref = title.match(PREF_RE)?.[1] || "";
+    prefCache.set(q, pref);
+    return pref;
+  } catch {
+    prefCache.set(q, "");
+    return "";
+  }
+}
 
 const toLines = (text) => text.split(/\r?\n/).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
 
@@ -45,7 +72,7 @@ const guessType = (text) =>
     : /フェス|イベント|まつり|祭り|トーク|クリスマスマーケット|ワンマン/i.test(text) ? "EVENT"
     : "LIVE";
 
-function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
+async function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
   const events = [];
   const cleanFixed = fixedTitle.replace(/\s*\|\s*.*$/, "").trim();
   for (let i = 0; i < lines.length; i++) {
@@ -57,8 +84,11 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
     const title = raw.replace(/^[（(][月火水木金土日祝][）)]\s*/, "").trim();
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
-    const place = fixedTitle ? d.rest.replace(/^[@＠]\s*/, "").trim().slice(0, 50) || "-" : "-";
-    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place, title: title.slice(0, 90), url: src.url });
+    const rawPlace = fixedTitle ? d.rest.replace(/^[@＠]\s*/, "").trim() : "";
+    const pref = await resolvePref(`${rawPlace} ${title} ${next[0] || ""}`);
+    const place = pref && rawPlace ? `${pref}・${rawPlace}` : (pref || rawPlace || "-");
+
+    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place: place.slice(0, 50), title: title.slice(0, 90), url: src.url });
   }
   return events;
 }
@@ -96,12 +126,12 @@ try {
       const top = await readPage(browser, src.url, Boolean(src.browser || src.crawl));
       if (!top.ok) { reachability.push({ artist: src.artist, url: src.url, ok: false, code: top.code }); continue; }
 
-      let events = extractEvents(top.lines, src, monthStart, year, month);
+      let events = await extractEvents(top.lines, src, monthStart, year, month);
       if (src.crawl) {
         const targets = top.links.filter((u) => src.crawl.test(u)).slice(0, 6);
         for (const u of targets) {
           const sub = await readPage(browser, u, true);
-          events = events.concat(extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, year, month, sub.title));
+          events = events.concat(await extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, year, month, sub.title));
         }
       }
       reachability.push({ artist: src.artist, url: src.url, ok: true, code: top.code, count: events.length });
