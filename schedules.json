@@ -1,28 +1,18 @@
 {
-  "updatedAt": "2026-12-28T00:28:55.417Z",
+  "updatedAt": "2026-12-28T00:42:24.724Z",
   "reachability": [
-    {
-      "artist": "Play.Goose",
-      "url": "https://playgoose.jp/live",
-      "ok": true,
-      "code": 200,
-      "mode": "playwright",
-      "count": 0
-    },
     {
       "artist": "Play.Goose",
       "url": "https://playgoose.jp/news",
       "ok": true,
       "code": 200,
-      "mode": "playwright",
-      "count": 0
+      "count": 6
     },
     {
       "artist": "Back to the Holiday",
       "url": "https://backtotheholiday.com/schedules/menu/147694",
       "ok": true,
       "code": 200,
-      "mode": "playwright",
       "count": 0
     },
     {
@@ -30,7 +20,6 @@
       "url": "https://backtotheholiday.com/events",
       "ok": true,
       "code": 200,
-      "mode": "playwright",
       "count": 0
     },
     {
@@ -38,7 +27,6 @@
       "url": "https://www.sekitorihana.com/live",
       "ok": true,
       "code": 200,
-      "mode": "fetch",
       "count": 6
     },
     {
@@ -46,7 +34,6 @@
       "url": "https://www.kandarioka.com/live/",
       "ok": true,
       "code": 200,
-      "mode": "fetch",
       "count": 0
     },
     {
@@ -54,7 +41,6 @@
       "url": "https://migiwa.yokohama/live/",
       "ok": true,
       "code": 200,
-      "mode": "fetch",
       "count": 0
     },
     {
@@ -62,7 +48,6 @@
       "url": "https://nakamura-chihiro.com/schedule",
       "ok": true,
       "code": 200,
-      "mode": "playwright",
       "count": 5
     },
     {
@@ -70,7 +55,6 @@
       "url": "https://www.saitojohnny.net/schedule",
       "ok": true,
       "code": 200,
-      "mode": "playwright",
       "count": 0
     },
     {
@@ -78,7 +62,6 @@
       "url": "https://keitakebuchi.bitfan.id/schedules/menu/65182",
       "ok": true,
       "code": 200,
-      "mode": "playwright",
       "count": 0
     }
   ],
@@ -148,11 +131,35 @@
       "url": "https://www.sekitorihana.com/live"
     },
     {
+      "date": "2027/01/24",
+      "artist": "Play.Goose",
+      "type": "LIVE",
+      "place": "-",
+      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
+      "url": "https://playgoose.jp/news/4418"
+    },
+    {
+      "date": "2027/01/29",
+      "artist": "Play.Goose",
+      "type": "LIVE",
+      "place": "-",
+      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
+      "url": "https://playgoose.jp/news/4418"
+    },
+    {
+      "date": "2027/02/05",
+      "artist": "Play.Goose",
+      "type": "LIVE",
+      "place": "-",
+      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
+      "url": "https://playgoose.jp/news/4418"
+    },
+    {
       "date": "2027/02/10",
       "artist": "関取花",
       "type": "LIVE",
       "place": "-",
-      "title": "w/片平里菜 \"FROM EAST END\" at 宮古",
+      "title": "w/片平里菜 &#8220;FROM EAST END&#8221; at 宮古",
       "url": "https://www.sekitorihana.com/live"
     },
     {
@@ -160,7 +167,7 @@
       "artist": "関取花",
       "type": "LIVE",
       "place": "-",
-      "title": "w/片平里菜 \"FROM EAST END\" at 弘前",
+      "title": "w/片平里菜 &#8220;FROM EAST END&#8221; at 弘前",
       "url": "https://www.sekitorihana.com/live"
     },
     {
@@ -170,6 +177,30 @@
       "place": "-",
       "title": "「10周年だョ！全員集合〜独演会〜」 ワンマン イベント",
       "url": "https://www.sekitorihana.com/live"
+    },
+    {
+      "date": "2028/01/24",
+      "artist": "Play.Goose",
+      "type": "LIVE",
+      "place": "@ ESAKA MUSE（大阪）",
+      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
+      "url": "https://playgoose.jp/news/4418"
+    },
+    {
+      "date": "2028/01/29",
+      "artist": "Play.Goose",
+      "type": "LIVE",
+      "place": "@ Electric Lady Land（名古屋）",
+      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
+      "url": "https://playgoose.jp/news/4418"
+    },
+    {
+      "date": "2028/02/05",
+      "artist": "Play.Goose",
+      "type": "LIVE",
+      "place": "@ 代官山UNIT（東京）",
+      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
+      "url": "https://playgoose.jp/news/4418"
     }
   ]
 }
