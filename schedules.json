@@ -1,12 +1,11 @@
 {
-  "updatedAt": "2026-12-28T00:42:24.724Z",
+  "updatedAt": "2026-12-28T00:47:40.470Z",
   "reachability": [
     {
       "artist": "Play.Goose",
       "url": "https://playgoose.jp/news",
-      "ok": true,
-      "code": 200,
-      "count": 6
+      "ok": false,
+      "code": 0
     },
     {
       "artist": "Back to the Holiday",
@@ -131,30 +130,6 @@
       "url": "https://www.sekitorihana.com/live"
     },
     {
-      "date": "2027/01/24",
-      "artist": "Play.Goose",
-      "type": "LIVE",
-      "place": "-",
-      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
-      "url": "https://playgoose.jp/news/4418"
-    },
-    {
-      "date": "2027/01/29",
-      "artist": "Play.Goose",
-      "type": "LIVE",
-      "place": "-",
-      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
-      "url": "https://playgoose.jp/news/4418"
-    },
-    {
-      "date": "2027/02/05",
-      "artist": "Play.Goose",
-      "type": "LIVE",
-      "place": "-",
-      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
-      "url": "https://playgoose.jp/news/4418"
-    },
-    {
       "date": "2027/02/10",
       "artist": "関取花",
       "type": "LIVE",
@@ -177,30 +152,6 @@
       "place": "-",
       "title": "「10周年だョ！全員集合〜独演会〜」 ワンマン イベント",
       "url": "https://www.sekitorihana.com/live"
-    },
-    {
-      "date": "2028/01/24",
-      "artist": "Play.Goose",
-      "type": "LIVE",
-      "place": "@ ESAKA MUSE（大阪）",
-      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
-      "url": "https://playgoose.jp/news/4418"
-    },
-    {
-      "date": "2028/01/29",
-      "artist": "Play.Goose",
-      "type": "LIVE",
-      "place": "@ Electric Lady Land（名古屋）",
-      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
-      "url": "https://playgoose.jp/news/4418"
-    },
-    {
-      "date": "2028/02/05",
-      "artist": "Play.Goose",
-      "type": "LIVE",
-      "place": "@ 代官山UNIT（東京）",
-      "title": "Play.Goose LIVE TOUR 開催決定！ | Play.Goose Official Web",
-      "url": "https://playgoose.jp/news/4418"
     }
   ]
 }
