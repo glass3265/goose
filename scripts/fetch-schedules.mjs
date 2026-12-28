@@ -70,7 +70,19 @@ const guessType = (text) =>
     : /フェス|イベント|まつり|祭り|トーク|クリスマスマーケット|ワンマン/i.test(text) ? "EVENT"
     : "LIVE";
 
-function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
+// タイトルが含まれる <a> タグのURLを探す
+function findEventUrl(title, linkItems, fallbackUrl) {
+  const norm = (s) => s.replace(/\s+/g, "").trim();
+  const target = norm(title);
+  if (!target || target.length < 4) return fallbackUrl;
+  const hit = linkItems.find((item) => {
+    const lt = norm(item.text);
+    return lt && (lt.includes(target) || (lt.length >= 6 && target.includes(lt)));
+  });
+  return hit ? hit.href : fallbackUrl;
+}
+
+function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", linkItems = []) {
   const events = [];
   const cleanFixed = fixedTitle.replace(/\s*\|\s*.*$/, "").trim();
   for (let i = 0; i < lines.length; i++) {
@@ -83,7 +95,8 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
     const place = fixedTitle ? d.rest.replace(/^[@＠]\s*/, "").trim().slice(0, 50) || "-" : "-";
-    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place, title: title.slice(0, 90), url: src.url });
+    const url = fixedTitle ? src.url : findEventUrl(title, linkItems, src.url);
+    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place, title: title.slice(0, 90), url });
   }
   return events;
 }
@@ -91,8 +104,8 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
 async function readPage(browser, url, useBrowser) {
   if (!useBrowser) {
     const res = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": UA, "Accept-Language": "ja,en-US;q=0.9" } });
-    if (!res.ok) return { ok: false, code: res.status, lines: [], links: [] };
-    return { ok: true, code: res.status, lines: stripHtml(await res.text()), links: [] };
+    if (!res.ok) return { ok: false, code: res.status, lines: [], links: [], linkItems: [] };
+    return { ok: true, code: res.status, lines: stripHtml(await res.text()), links: [], linkItems: [] };
   }
   const page = await browser.newPage({ timezoneId: "Asia/Tokyo", locale: "ja-JP", userAgent: UA });
   try {
@@ -101,9 +114,13 @@ async function readPage(browser, url, useBrowser) {
     const data = await page.evaluate(() => ({
       text: document.body.innerText || "",
       title: (document.querySelector("h1, h2")?.innerText || document.title || "").trim(),
-      links: Array.from(new Set(Array.from(document.querySelectorAll("a[href]")).map((a) => a.href)))
+      links: Array.from(new Set(Array.from(document.querySelectorAll("a[href]")).map((a) => a.href))),
+      linkItems: Array.from(document.querySelectorAll("a[href]")).map((a) => ({
+        href: a.href,
+        text: (a.innerText || "").replace(/\s+/g, " ").trim()
+      }))
     }));
-    return { ok: true, code: 200, lines: toLines(data.text), title: data.title, links: data.links };
+    return { ok: true, code: 200, lines: toLines(data.text), title: data.title, links: data.links, linkItems: data.linkItems };
   } finally {
     await page.close();
   }
@@ -121,7 +138,7 @@ try {
       const top = await readPage(browser, src.url, Boolean(src.browser || src.crawl));
       if (!top.ok) { reachability.push({ artist: src.artist, url: src.url, ok: false, code: top.code }); continue; }
 
-      let events = extractEvents(top.lines, src, monthStart, year, month);
+      let events = extractEvents(top.lines, src, monthStart, year, month, "", top.linkItems);
       if (src.crawl) {
         const targets = top.links.filter((u) => src.crawl.test(u)).slice(0, 6);
         for (const u of targets) {
