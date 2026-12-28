@@ -4,18 +4,6 @@ import { chromium } from "playwright";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 const IGNORE_RE = /UPDATE|受付開始|一般発売|販売開始|オンライン販売|在庫限り|グッズ|チケット|ボートレース|競馬|アーカイブ|Member限定|当サイトに関して/i;
 const SKIP_TITLE_RE = /^(ライブ|ラジオ|イベント|フェス|ワンマン|メディア|リリース|LIVE|EVENT|MEDIA|RELEASE|NEWS|ALL|\d{1,2}:\d{2})$/i;
-const PREF_RE = /(北海道|東京都|大阪府|京都府|.{2,3}県)/;
-
-// 変わらない47都道府県名（短縮形含む）だけは確実に一致させる
-const PREFS = [
-  "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県",
-  "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県",
-  "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県",
-  "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県",
-  "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県",
-  "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県",
-  "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"
-];
 
 const SOURCES = [
   { artist: "Play.Goose", url: "https://playgoose.jp/news", browser: true, crawl: /\/news\/\d+\/?$/ },
@@ -28,56 +16,6 @@ const SOURCES = [
   { artist: "齊藤ジョニー", url: "https://www.saitojohnny.net/schedule", browser: true },
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182", browser: true, noYear: true }
 ];
-
-const prefCache = new Map();
-
-function matchPrefDirect(text) {
-  for (const p of PREFS) {
-    const short = p === "北海道" ? "北海道" : p.slice(0, -1);
-    if (text.includes(p) || text.includes(short)) return p;
-  }
-  return "";
-}
-
-async function resolvePrefByWord(word) {
-  const q = word.trim();
-  if (!q || q.length < 2 || q.length > 8) return "";
-  if (prefCache.has(q)) return prefCache.get(q);
-
-  try {
-    const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`, {
-      signal: AbortSignal.timeout(6000)
-    });
-    if (!res.ok) return prefCache.set(q, "").get(q);
-    const list = await res.json();
-    const title = list?.[0]?.properties?.title || "";
-    const pref = title.match(PREF_RE)?.[1] || "";
-    prefCache.set(q, pref);
-    return pref;
-  } catch {
-    prefCache.set(q, "");
-    return "";
-  }
-}
-
-async function resolvePref(rawPlace, title, nextLine) {
-  // 1. まず47都道府県名（短縮形含む）で直接一致させる
-  const direct = matchPrefDirect(`${rawPlace} ${title} ${nextLine}`);
-  if (direct) return direct;
-
-  // 2. 括弧内（例: （名古屋））や "at 〇〇" の短い地名だけを切り出して国土地理院APIへ投げる
-  const candidates = [];
-  const paren = `${rawPlace} ${title}`.match(/[（(]([^）)]{2,8})[）)]/);
-  if (paren) candidates.push(paren[1]);
-  const atMatch = title.match(/\bat\s+([^\s「」『』]{2,8})/i);
-  if (atMatch) candidates.push(atMatch[1]);
-
-  for (const w of candidates) {
-    const p = await resolvePrefByWord(w);
-    if (p) return p;
-  }
-  return "";
-}
 
 const toLines = (text) => text.split(/\r?\n/).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
 
@@ -107,7 +45,7 @@ const guessType = (text) =>
     : /フェス|イベント|まつり|祭り|トーク|クリスマスマーケット|ワンマン/i.test(text) ? "EVENT"
     : "LIVE";
 
-async function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
+function extractEvents(lines, src, monthStart, year, month, fixedTitle = "") {
   const events = [];
   const cleanFixed = fixedTitle.replace(/\s*\|\s*.*$/, "").trim();
   for (let i = 0; i < lines.length; i++) {
@@ -119,11 +57,8 @@ async function extractEvents(lines, src, monthStart, year, month, fixedTitle = "
     const title = raw.replace(/^[（(][月火水木金土日祝][）)]\s*/, "").trim();
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
-    const rawPlace = fixedTitle ? d.rest.replace(/^[@＠]\s*/, "").trim() : "";
-    const pref = await resolvePref(rawPlace, title, next[0] || "");
-    const place = pref && rawPlace ? `${pref}・${rawPlace}` : (pref || rawPlace || "-");
-
-    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place: place.slice(0, 50), title: title.slice(0, 90), url: src.url });
+    const place = fixedTitle ? d.rest.replace(/^[@＠]\s*/, "").trim().slice(0, 50) || "-" : "-";
+    events.push({ date: d.date, artist: src.artist, type: guessType(`${lines[i]} ${title}`), place, title: title.slice(0, 90), url: src.url });
   }
   return events;
 }
@@ -161,12 +96,12 @@ try {
       const top = await readPage(browser, src.url, Boolean(src.browser || src.crawl));
       if (!top.ok) { reachability.push({ artist: src.artist, url: src.url, ok: false, code: top.code }); continue; }
 
-      let events = await extractEvents(top.lines, src, monthStart, year, month);
+      let events = extractEvents(top.lines, src, monthStart, year, month);
       if (src.crawl) {
         const targets = top.links.filter((u) => src.crawl.test(u)).slice(0, 6);
         for (const u of targets) {
           const sub = await readPage(browser, u, true);
-          events = events.concat(await extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, year, month, sub.title));
+          events = events.concat(extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, year, month, sub.title));
         }
       }
       reachability.push({ artist: src.artist, url: src.url, ok: true, code: top.code, count: events.length });
