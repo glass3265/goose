@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T01:46:10.461Z",
+  "updatedAt": "2026-12-28T01:53:55.444Z",
   "reachability": [
     {
       "artist": "Play.Goose",
@@ -34,7 +34,7 @@
       "url": "https://www.kandarioka.com/live/",
       "ok": true,
       "code": 200,
-      "count": 0
+      "count": 2
     },
     {
       "artist": "竹澤汀",
@@ -53,9 +53,8 @@
     {
       "artist": "齊藤ジョニー",
       "url": "https://www.saitojohnny.net/schedule",
-      "ok": true,
-      "code": 200,
-      "count": 0
+      "ok": false,
+      "code": 0
     },
     {
       "artist": "竹渕慶",
@@ -123,6 +122,22 @@
       "url": "https://www.sekitorihana.com/live"
     },
     {
+      "date": "2026/12/30",
+      "artist": "神田莉緒香",
+      "type": "LIVE",
+      "place": "-",
+      "title": "2026年ラストライブ -昼の部-『歩数』 2026年ラストライブ-夜の部-『Tempo』",
+      "url": "https://www.kandarioka.com/live/"
+    },
+    {
+      "date": "2026/12/30",
+      "artist": "神田莉緒香",
+      "type": "LIVE",
+      "place": "-",
+      "title": "2026年ラストライブ-夜の部-『Tempo』 スワンのひとしずく",
+      "url": "https://www.kandarioka.com/live/"
+    },
+    {
       "date": "2027/01/21",
       "artist": "関取花",
       "type": "LIVE",
@@ -159,7 +174,7 @@
       "artist": "関取花",
       "type": "LIVE",
       "place": "-",
-      "title": "w/片平里菜 &#8220;FROM EAST END&#8221; at 宮古",
+      "title": "w/片平里菜 \"FROM EAST END\" at 宮古",
       "url": "https://www.sekitorihana.com/live"
     },
     {
@@ -167,7 +182,7 @@
       "artist": "関取花",
       "type": "LIVE",
       "place": "-",
-      "title": "w/片平里菜 &#8220;FROM EAST END&#8221; at 弘前",
+      "title": "w/片平里菜 \"FROM EAST END\" at 弘前",
       "url": "https://www.sekitorihana.com/live"
     },
     {
