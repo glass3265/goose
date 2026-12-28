@@ -80,93 +80,45 @@ function decodeSafe(href) {
   }
 }
 
-function bigramDice(a, b) {
-  if (a.length < 2 || b.length < 2) return 0;
-  const setA = new Set();
-  for (let i = 0; i < a.length - 1; i++) setA.add(a.slice(i, i + 2));
-  let hit = 0;
-  const seenB = new Set();
-  for (let i = 0; i < b.length - 1; i++) {
-    const bg = b.slice(i, i + 2);
-    if (seenB.has(bg)) continue;
-    seenB.add(bg);
-    if (setA.has(bg)) hit++;
-  }
-  return (2 * hit) / (setA.size + seenB.size);
-}
+// タイトルと各 <a> のテキスト/URLを正規化して照合（固有名詞ハードコードなし）
+function findEventUrl(title, linkItems, fallbackUrl) {
+  const target = normalizeForMatch(title);
+  if (!target || target.length < 3) return fallbackUrl;
 
-function sameOrigin(a, b) {
-  try {
-    return new URL(a).origin === new URL(b).origin;
-  } catch {
-    return false;
-  }
-}
-
-// 1. 同一カード/コンテナ内の日付一致 → 2. 正規化文字列一致 → 3. バイグラム類似度
-function findEventUrl(date, title, linkRecords, fallbackUrl) {
-  const candidates = (linkRecords || []).filter(
-    (item) => item.href && item.href !== fallbackUrl && sameOrigin(item.href, fallbackUrl)
-  );
-  if (candidates.length === 0) return fallbackUrl;
-
-  const targetNorm = normalizeForMatch(title);
-  const dateCompact = date.replaceAll("/", "");
-  const dateMdCompact = date.slice(5).replace("/", "");
-  const dateMdZeroTrim = `${Number(date.slice(5, 7))}${Number(date.slice(8, 10))}`;
-
-  const dateMatched = candidates.filter((item) => {
-    const ctx = normalizeForMatch(`${item.contextText} ${decodeSafe(item.href)}`);
-    return ctx.includes(dateCompact) || ctx.includes(dateMdCompact) || ctx.includes(dateMdZeroTrim);
-  });
-
-  // 同一日付のリンクが1つに絞れるならそのまま採用
-  if (dateMatched.length === 1) return dateMatched[0].href;
-
-  const pool = dateMatched.length > 0 ? dateMatched : candidates;
-  if (targetNorm.length < 3) return fallbackUrl;
-
-  for (const item of pool) {
-    const tNorm = normalizeForMatch(item.text);
-    const uNorm = normalizeForMatch(decodeSafe(item.href));
-    if ((tNorm && (tNorm.includes(targetNorm) || targetNorm.includes(tNorm))) || (uNorm && uNorm.includes(targetNorm))) {
+  const candidates = (linkItems || []).filter((item) => item.href && item.href !== fallbackUrl);
+  for (const item of candidates) {
+    const lt = normalizeForMatch(item.text);
+    const lu = normalizeForMatch(decodeSafe(item.href));
+    if (lt && (lt.includes(target) || (lt.length >= 6 && target.includes(lt)))) {
+      return item.href;
+    }
+    if (lu && lu.includes(target)) {
       return item.href;
     }
   }
-
-  let bestHref = fallbackUrl;
-  let bestScore = 0;
-  for (const item of pool) {
-    const hay = normalizeForMatch(`${item.text} ${item.contextText} ${decodeSafe(item.href)}`);
-    const score = Math.max(
-      bigramDice(targetNorm, normalizeForMatch(item.text)),
-      bigramDice(targetNorm, hay) * 0.9
-    );
-    if (score > bestScore) {
-      bestScore = score;
-      bestHref = item.href;
-    }
-  }
-  return bestScore >= 0.2 ? bestHref : fallbackUrl;
+  return fallbackUrl;
 }
 
 function cleanVenue(raw) {
-  return raw
+  return String(raw || "")
     .replace(/[（(][^）)]*(?:都|道|府|県|市|区|町|村|ビル|階|駅|徒歩)[^）)]*[）)]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
+// 個別ページ本文に明記されている会場名だけを拾う（住所・推測は除外）
 function extractPlaceFromLines(lines) {
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const m = line.match(/^(?:[【\[［]\s*(?:会場|場所|VENUE|PLACE)\s*[】\]］]|(?:会\s*場|場\s*所|VENUE|PLACE)\s*[:：])\s*(.*)$/i);
+    const line = lines[i].replace(/\u3000/g, " ").trim();
+    // [会 場] / 【会場】 / ［会場］ / 会場： / 会 場: などに対応
+    const m = line.match(/^(?:[【\[［]\s*(?:会\s*場|場\s*所|VENUE|PLACE)\s*[】\]］]|(?:会\s*場|場\s*所|VENUE|PLACE)\s*[:：])\s*(.*)$/i);
     if (m) {
       const value = cleanVenue(m[1] || lines[i + 1] || "");
-      if (value && value.length >= 2 && !/^(日程|日時|時間|開場|開演|OPEN|START|チケット|料金|問)/i.test(value)) {
+      if (value && value.length >= 2 && !/^(日程|日時|日にち|時間|開場|開演|OPEN|START|チケット|料金|問)/i.test(value)) {
         return value.slice(0, 50);
       }
     }
+    // 「・◯◯会場（...）」形式
     const bulletVenue = line.match(/^[・●]\s*([^（(]+会場[^）)]*)[（(]([^）)]+)[）)]/);
     if (bulletVenue) {
       const value = cleanVenue(`${bulletVenue[1]}（${bulletVenue[2]}）`);
@@ -176,7 +128,7 @@ function extractPlaceFromLines(lines) {
   return "-";
 }
 
-function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", linkRecords = []) {
+function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", linkItems = []) {
   const events = [];
   const cleanFixed = fixedTitle.replace(/\s*\|\s*.*$/, "").trim();
   for (let i = 0; i < lines.length; i++) {
@@ -194,7 +146,7 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", lin
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
     const place = fixedTitle ? cleanVenue(d.rest.replace(/^[@＠]\s*/, "")).slice(0, 50) || "-" : "-";
-    const url = fixedTitle ? src.url : findEventUrl(d.date, title, linkRecords, src.url);
+    const url = fixedTitle ? src.url : findEventUrl(title, linkItems, src.url);
     events.push({ date: d.date, artist: src.artist, place, title: title.slice(0, 90), url });
   }
   return events;
@@ -203,33 +155,23 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", lin
 async function readPage(browser, url, useBrowser) {
   if (!useBrowser) {
     const res = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": UA, "Accept-Language": "ja,en-US;q=0.9" } });
-    if (!res.ok) return { ok: false, code: res.status, lines: [], links: [], linkRecords: [] };
-    return { ok: true, code: res.status, lines: stripHtml(await res.text()), links: [], linkRecords: [] };
+    if (!res.ok) return { ok: false, code: res.status, lines: [], links: [], linkItems: [] };
+    return { ok: true, code: res.status, lines: stripHtml(await res.text()), links: [], linkItems: [] };
   }
   const page = await browser.newPage({ timezoneId: "Asia/Tokyo", locale: "ja-JP", userAgent: UA });
   try {
     await page.goto(url, { waitUntil: "networkidle", timeout: 25000 });
     await page.waitForTimeout(1200);
-    const data = await page.evaluate(() => {
-      const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
-      const anchors = Array.from(document.querySelectorAll("a[href]"));
-      const links = Array.from(new Set(anchors.map((a) => a.href)));
-      const linkRecords = anchors.map((a) => {
-        const container = a.closest("article, li, tr, section, [class*='item'], [class*='card'], [class*='live'], [class*='schedule'], [class*='event']") || a.parentElement;
-        return {
-          href: a.href,
-          text: clean(a.innerText),
-          contextText: clean(container ? container.innerText : "").slice(0, 300)
-        };
-      });
-      return {
-        text: document.body.innerText || "",
-        title: clean(document.querySelector("h1, h2")?.innerText || document.title || ""),
-        links,
-        linkRecords
-      };
-    });
-    return { ok: true, code: 200, lines: toLines(data.text), title: data.title, links: data.links, linkRecords: data.linkRecords };
+    const data = await page.evaluate(() => ({
+      text: document.body.innerText || "",
+      title: (document.querySelector("h1, h2")?.innerText || document.title || "").trim(),
+      links: Array.from(new Set(Array.from(document.querySelectorAll("a[href]")).map((a) => a.href))),
+      linkItems: Array.from(document.querySelectorAll("a[href]")).map((a) => ({
+        href: a.href,
+        text: (a.innerText || "").replace(/\s+/g, " ").trim()
+      }))
+    }));
+    return { ok: true, code: 200, lines: toLines(data.text), title: data.title, links: data.links, linkItems: data.linkItems };
   } finally {
     await page.close();
   }
@@ -247,7 +189,7 @@ try {
       const top = await readPage(browser, src.url, Boolean(src.browser || src.crawl));
       if (!top.ok) { reachability.push({ artist: src.artist, url: src.url, ok: false, code: top.code }); continue; }
 
-      let events = extractEvents(top.lines, src, monthStart, year, month, "", top.linkRecords);
+      let events = extractEvents(top.lines, src, monthStart, year, month, "", top.linkItems);
       if (src.crawl) {
         const targets = top.links.filter((u) => src.crawl.test(u)).slice(0, 6);
         for (const u of targets) {
