@@ -53,8 +53,12 @@ const stripHtml = (html) =>
   );
 
 function parseDate(line, year, month, noYear) {
+  // 西暦4桁（2026/12/30 など）
   let m = line.match(/(202[6-9])[年./-]\s*(\d{1,2})[月./-]\s*(\d{1,2})日?(?:\s*[（(][月火水木金土日祝][）)])?/);
   if (m) return { date: `${m[1]}/${m[2].padStart(2, "0")}/${m[3].padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
+  // 西暦2桁（26.10.21 など）
+  m = line.match(/^(2[6-9])[年./-]\s*(\d{1,2})[月./-]\s*(\d{1,2})日?(?:\s*[（(][月火水木金土日祝][）)])?/);
+  if (m) return { date: `20${m[1]}/${m[2].padStart(2, "0")}/${m[3].padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
   if (!noYear) return null;
   m = line.match(/^(\d{1,2})[月./]\s*(\d{1,2})日?\s*(?:[（(][月火水木金土日祝][）)])?/);
   if (!m) return null;
