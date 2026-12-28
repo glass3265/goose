@@ -93,8 +93,14 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", lin
     const d = parseDate(lines[i], year, month, Boolean(src.noYear));
     if (!d || d.date < monthStart) continue;
 
-    const next = lines.slice(i + 1, i + 4).filter((l) => !SKIP_TITLE_RE.test(l) && !parseDate(l, year, month, Boolean(src.noYear)));
-    const raw = cleanFixed || (d.rest.length >= 4 && !SKIP_TITLE_RE.test(d.rest) ? d.rest : (next[0] || ""));
+    // 次の3行から、日付・短い記号・除外語を除いた最初の1行をタイトルとして採用する
+    const nextValid = lines
+      .slice(i + 1, i + 4)
+      .filter((l) => !SKIP_TITLE_RE.test(l) && !parseDate(l, year, month, Boolean(src.noYear)) && !IGNORE_RE.test(l))
+      .map((l) => l.replace(/^[（(][月火水木金土日祝][）)]\s*/, "").trim())
+      .find((l) => l.length >= 4);
+
+    const raw = cleanFixed || (d.rest.length >= 4 && !SKIP_TITLE_RE.test(d.rest) ? d.rest : (nextValid || ""));
     const title = raw.replace(/^[（(][月火水木金土日祝][）)]\s*/, "").trim();
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
