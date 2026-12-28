@@ -66,15 +66,62 @@ function parseDate(line, year, month, noYear) {
   return { date: `${y}/${String(mo).padStart(2, "0")}/${String(day).padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
 }
 
+function decodeSafe(href) {
+  try {
+    return decodeURIComponent(href);
+  } catch {
+    return href;
+  }
+}
+
 function findEventUrl(title, linkItems, fallbackUrl) {
-  const norm = (s) => s.replace(/\s+/g, "").trim();
+  const norm = (s) => s.replace(/[\s\-–—‐‑『』「」【】()（）・]/g, "").trim();
   const target = norm(title);
   if (!target || target.length < 4) return fallbackUrl;
-  const hit = linkItems.find((item) => {
-    const lt = norm(item.text);
-    return lt && (lt.includes(target) || (lt.length >= 6 && target.includes(lt)));
+
+  const baseOrigin = (() => {
+    try {
+      return new URL(fallbackUrl).origin;
+    } catch {
+      return "";
+    }
+  })();
+
+  const candidates = linkItems.filter((item) => {
+    if (!item.href || item.href === fallbackUrl) return false;
+    if (baseOrigin && !item.href.startsWith(baseOrigin)) return false;
+    return true;
   });
-  return hit ? hit.href : fallbackUrl;
+
+  // 1. テキストまたはURLデコード結果の直接一致
+  for (const item of candidates) {
+    const lt = norm(item.text);
+    const lu = norm(decodeSafe(item.href));
+    if ((lt && (lt.includes(target) || (lt.length >= 6 && target.includes(lt)))) || (lu && lu.includes(target))) {
+      return item.href;
+    }
+  }
+
+  // 2. 括弧内のキーワードや昼の部/夜の部などの要素で照合
+  const parts = Array.from(title.matchAll(/[『「]([^』」]+)[』」]|(昼の部|夜の部)/g))
+    .map((m) => norm(m[1] || m[2] || ""))
+    .filter((p) => p.length >= 2);
+
+  if (parts.length > 0) {
+    let bestHref = fallbackUrl;
+    let bestScore = 0;
+    for (const item of candidates) {
+      const hay = `${norm(item.text)} ${norm(decodeSafe(item.href))}`;
+      const score = parts.reduce((acc, p) => acc + (hay.includes(p) ? 1 : 0), 0);
+      if (score > bestScore) {
+        bestScore = score;
+        bestHref = item.href;
+      }
+    }
+    if (bestScore >= parts.length) return bestHref;
+  }
+
+  return fallbackUrl;
 }
 
 function cleanVenue(raw) {
