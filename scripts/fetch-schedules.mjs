@@ -53,10 +53,8 @@ const stripHtml = (html) =>
   );
 
 function parseDate(line, year, month, noYear) {
-  // 西暦4桁（2026/12/30 など）
   let m = line.match(/(202[6-9])[年./-]\s*(\d{1,2})[月./-]\s*(\d{1,2})日?(?:\s*[（(][月火水木金土日祝][）)])?/);
   if (m) return { date: `${m[1]}/${m[2].padStart(2, "0")}/${m[3].padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
-  // 西暦2桁（26.10.21 など）
   m = line.match(/^(2[6-9])[年./-]\s*(\d{1,2})[月./-]\s*(\d{1,2})日?(?:\s*[（(][月火水木金土日祝][）)])?/);
   if (m) return { date: `20${m[1]}/${m[2].padStart(2, "0")}/${m[3].padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
   if (!noYear) return null;
@@ -74,7 +72,6 @@ const guessType = (text) =>
     : /フェス|イベント|まつり|祭り|トーク|クリスマスマーケット|ワンマン/i.test(text) ? "EVENT"
     : "LIVE";
 
-// タイトルが含まれる <a> タグのURLを探す
 function findEventUrl(title, linkItems, fallbackUrl) {
   const norm = (s) => s.replace(/\s+/g, "").trim();
   const target = norm(title);
@@ -93,7 +90,6 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", lin
     const d = parseDate(lines[i], year, month, Boolean(src.noYear));
     if (!d || d.date < monthStart) continue;
 
-    // 次の3行から、日付・短い記号・除外語を除いた最初の1行をタイトルとして採用する
     const nextValid = lines
       .slice(i + 1, i + 4)
       .filter((l) => !SKIP_TITLE_RE.test(l) && !parseDate(l, year, month, Boolean(src.noYear)) && !IGNORE_RE.test(l))
