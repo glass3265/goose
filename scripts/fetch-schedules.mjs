@@ -17,7 +17,6 @@ const SOURCES = [
   { artist: "竹渕慶", url: "https://keitakebuchi.bitfan.id/schedules/menu/65182", browser: true, noYear: true }
 ];
 
-// 「2026」「12」「/」「30」や「2026」「12 30」のように分かれた日付を「2026/12/30」にまとめる
 function joinSplitDates(lines) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
@@ -66,6 +65,13 @@ function parseDate(line, year, month, noYear) {
   return { date: `${y}/${String(mo).padStart(2, "0")}/${String(day).padStart(2, "0")}`, rest: line.replace(m[0], "").trim() };
 }
 
+function normalizeForMatch(s) {
+  return String(s || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\s\-–—‐‑~〜・/／.,。、()（）[\]【】［］「」『』"'’`´:：;；!?！？@＠#＃&＆*＊+＋=＝|｜]/g, "");
+}
+
 function decodeSafe(href) {
   try {
     return decodeURIComponent(href);
@@ -74,53 +80,72 @@ function decodeSafe(href) {
   }
 }
 
-function findEventUrl(title, linkItems, fallbackUrl) {
-  const norm = (s) => s.replace(/[\s\-–—‐‑『』「」【】()（）・]/g, "").trim();
-  const target = norm(title);
-  if (!target || target.length < 4) return fallbackUrl;
+function bigramDice(a, b) {
+  if (a.length < 2 || b.length < 2) return 0;
+  const setA = new Set();
+  for (let i = 0; i < a.length - 1; i++) setA.add(a.slice(i, i + 2));
+  let hit = 0;
+  const seenB = new Set();
+  for (let i = 0; i < b.length - 1; i++) {
+    const bg = b.slice(i, i + 2);
+    if (seenB.has(bg)) continue;
+    seenB.add(bg);
+    if (setA.has(bg)) hit++;
+  }
+  return (2 * hit) / (setA.size + seenB.size);
+}
 
-  const baseOrigin = (() => {
-    try {
-      return new URL(fallbackUrl).origin;
-    } catch {
-      return "";
-    }
-  })();
+function sameOrigin(a, b) {
+  try {
+    return new URL(a).origin === new URL(b).origin;
+  } catch {
+    return false;
+  }
+}
 
-  const candidates = linkItems.filter((item) => {
-    if (!item.href || item.href === fallbackUrl) return false;
-    if (baseOrigin && !item.href.startsWith(baseOrigin)) return false;
-    return true;
+// 1. 同一カード/コンテナ内の日付一致 → 2. 正規化文字列一致 → 3. バイグラム類似度（固有名詞ハードコードなし）
+function findEventUrl(date, title, linkRecords, fallbackUrl) {
+  const candidates = (linkRecords || []).filter((item) => item.href && item.href !== fallbackUrl && sameOrigin(item.href, fallbackUrl));
+  if (candidates.length === 0) return fallbackUrl;
+
+  const targetNorm = normalizeForMatch(title);
+  const dateCompact = date.replaceAll("/", "");
+  const dateMdCompact = date.slice(5).replace("/", "");
+  const dateMdZeroTrim = `${Number(date.slice(5, 7))}${Number(date.slice(8, 10))}`;
+
+  // 1) 同じカード/親要素内に日付が含まれるリンクを優先
+  const dateMatched = candidates.filter((item) => {
+    const ctx = normalizeForMatch(`${item.contextText} ${decodeSafe(item.href)}`);
+    return ctx.includes(dateCompact) || ctx.includes(dateMdCompact) || ctx.includes(dateMdZeroTrim);
   });
 
-  // 1. テキストまたはURLデコード結果の直接一致
-  for (const item of candidates) {
-    const lt = norm(item.text);
-    const lu = norm(decodeSafe(item.href));
-    if ((lt && (lt.includes(target) || (lt.length >= 6 && target.includes(lt)))) || (lu && lu.includes(target))) {
-      return item.href;
+  const pool = dateMatched.length > 0 ? dateMatched : candidates;
+
+  if (targetNorm.length >= 3) {
+    for (const item of pool) {
+      const tNorm = normalizeForMatch(item.text);
+      const cNorm = normalizeForMatch(item.contextText);
+      const uNorm = normalizeForMatch(decodeSafe(item.href));
+      if ((tNorm && (tNorm.includes(targetNorm) || targetNorm.includes(tNorm))) || (uNorm && uNorm.includes(targetNorm))) {
+        return item.href;
+      }
+      if (cNorm && cNorm.includes(targetNorm)) return item.href;
     }
-  }
 
-  // 2. 括弧内のキーワードや昼の部/夜の部などの要素で照合
-  const parts = Array.from(title.matchAll(/[『「]([^』」]+)[』」]|(昼の部|夜の部)/g))
-    .map((m) => norm(m[1] || m[2] || ""))
-    .filter((p) => p.length >= 2);
-
-  if (parts.length > 0) {
     let bestHref = fallbackUrl;
     let bestScore = 0;
-    for (const item of candidates) {
-      const hay = `${norm(item.text)} ${norm(decodeSafe(item.href))}`;
-      const score = parts.reduce((acc, p) => acc + (hay.includes(p) ? 1 : 0), 0);
+    for (const item of pool) {
+      const hay = normalizeForMatch(`${item.text} ${item.contextText} ${decodeSafe(item.href)}`);
+      const score = Math.max(bigramDice(targetNorm, normalizeForMatch(item.text)), bigramDice(targetNorm, hay) * 0.9);
       if (score > bestScore) {
         bestScore = score;
         bestHref = item.href;
       }
     }
-    if (bestScore >= parts.length) return bestHref;
+    if (bestScore >= 0.35) return bestHref;
   }
 
+  if (dateMatched.length === 1) return dateMatched[0].href;
   return fallbackUrl;
 }
 
@@ -131,7 +156,6 @@ function cleanVenue(raw) {
     .trim();
 }
 
-// 個別ページ本文に明記されている会場名だけを拾う（住所・推測は除外）
 function extractPlaceFromLines(lines) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -151,7 +175,7 @@ function extractPlaceFromLines(lines) {
   return "-";
 }
 
-function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", linkItems = []) {
+function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", linkRecords = []) {
   const events = [];
   const cleanFixed = fixedTitle.replace(/\s*\|\s*.*$/, "").trim();
   for (let i = 0; i < lines.length; i++) {
@@ -169,7 +193,7 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", lin
     if (!title || title.length < 4 || SKIP_TITLE_RE.test(title) || IGNORE_RE.test(`${lines[i]} ${title}`)) continue;
 
     const place = fixedTitle ? cleanVenue(d.rest.replace(/^[@＠]\s*/, "")).slice(0, 50) || "-" : "-";
-    const url = fixedTitle ? src.url : findEventUrl(title, linkItems, src.url);
+    const url = fixedTitle ? src.url : findEventUrl(d.date, title, linkRecords, src.url);
     events.push({ date: d.date, artist: src.artist, place, title: title.slice(0, 90), url });
   }
   return events;
@@ -178,23 +202,33 @@ function extractEvents(lines, src, monthStart, year, month, fixedTitle = "", lin
 async function readPage(browser, url, useBrowser) {
   if (!useBrowser) {
     const res = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": UA, "Accept-Language": "ja,en-US;q=0.9" } });
-    if (!res.ok) return { ok: false, code: res.status, lines: [], links: [], linkItems: [] };
-    return { ok: true, code: res.status, lines: stripHtml(await res.text()), links: [], linkItems: [] };
+    if (!res.ok) return { ok: false, code: res.status, lines: [], links: [], linkRecords: [] };
+    return { ok: true, code: res.status, lines: stripHtml(await res.text()), links: [], linkRecords: [] };
   }
   const page = await browser.newPage({ timezoneId: "Asia/Tokyo", locale: "ja-JP", userAgent: UA });
   try {
     await page.goto(url, { waitUntil: "networkidle", timeout: 25000 });
     await page.waitForTimeout(1200);
-    const data = await page.evaluate(() => ({
-      text: document.body.innerText || "",
-      title: (document.querySelector("h1, h2")?.innerText || document.title || "").trim(),
-      links: Array.from(new Set(Array.from(document.querySelectorAll("a[href]")).map((a) => a.href))),
-      linkItems: Array.from(document.querySelectorAll("a[href]")).map((a) => ({
-        href: a.href,
-        text: (a.innerText || "").replace(/\s+/g, " ").trim()
-      }))
-    }));
-    return { ok: true, code: 200, lines: toLines(data.text), title: data.title, links: data.links, linkItems: data.linkItems };
+    const data = await page.evaluate(() => {
+      const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
+      const anchors = Array.from(document.querySelectorAll("a[href]"));
+      const links = Array.from(new Set(anchors.map((a) => a.href)));
+      const linkRecords = anchors.map((a) => {
+        const container = a.closest("article, li, tr, section, [class*='item'], [class*='card'], [class*='live'], [class*='schedule'], [class*='event']") || a.parentElement;
+        return {
+          href: a.href,
+          text: clean(a.innerText),
+          contextText: clean(container ? container.innerText : "").slice(0, 300)
+        };
+      });
+      return {
+        text: document.body.innerText || "",
+        title: clean(document.querySelector("h1, h2")?.innerText || document.title || ""),
+        links,
+        linkRecords
+      };
+    });
+    return { ok: true, code: 200, lines: toLines(data.text), title: data.title, links: data.links, linkRecords: data.linkRecords };
   } finally {
     await page.close();
   }
@@ -212,7 +246,7 @@ try {
       const top = await readPage(browser, src.url, Boolean(src.browser || src.crawl));
       if (!top.ok) { reachability.push({ artist: src.artist, url: src.url, ok: false, code: top.code }); continue; }
 
-      let events = extractEvents(top.lines, src, monthStart, year, month, "", top.linkItems);
+      let events = extractEvents(top.lines, src, monthStart, year, month, "", top.linkRecords);
       if (src.crawl) {
         const targets = top.links.filter((u) => src.crawl.test(u)).slice(0, 6);
         for (const u of targets) {
