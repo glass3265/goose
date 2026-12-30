@@ -1,12 +1,11 @@
 {
-  "updatedAt": "2026-12-29T21:38:23.970Z",
+  "updatedAt": "2026-12-30T21:38:06.127Z",
   "reachability": [
     {
       "artist": "Play.Goose",
       "url": "https://playgoose.jp/news",
-      "ok": true,
-      "code": 200,
-      "count": 6
+      "ok": false,
+      "code": 0
     },
     {
       "artist": "Back to the Holiday",
@@ -32,16 +31,14 @@
     {
       "artist": "神田莉緒香",
       "url": "https://www.kandarioka.com/live/",
-      "ok": true,
-      "code": 200,
-      "count": 2
+      "ok": false,
+      "code": 0
     },
     {
       "artist": "竹澤汀",
       "url": "https://migiwa.yokohama/live/",
-      "ok": true,
-      "code": 200,
-      "count": 0
+      "ok": false,
+      "code": 0
     },
     {
       "artist": "中村千尋",
@@ -53,8 +50,9 @@
     {
       "artist": "齊藤ジョニー",
       "url": "https://www.saitojohnny.net/schedule",
-      "ok": false,
-      "code": 0
+      "ok": true,
+      "code": 200,
+      "count": 0
     },
     {
       "artist": "竹渕慶",
@@ -115,46 +113,11 @@
       "url": "https://www.sekitorihana.com/live/2478"
     },
     {
-      "date": "2026/12/30",
-      "artist": "神田莉緒香",
-      "place": "原宿ストロボカフェ",
-      "title": "2026年ラストライブ -昼の部-『歩数』",
-      "url": "https://www.kandarioka.com/live/2026%e5%b9%b4%e3%83%a9%e3%82%b9%e3%83%88%e3%83%a9%e3%82%a4%e3%83%96%e3%80%8e%e6%ad%a9%e6%95%b0%e3%80%8f-%e6%98%bc%e3%81%ae%e9%83%a8/"
-    },
-    {
-      "date": "2026/12/30",
-      "artist": "神田莉緒香",
-      "place": "原宿ストロボカフェ",
-      "title": "2026年ラストライブ-夜の部-『Tempo』",
-      "url": "https://www.kandarioka.com/live/2026%e5%b9%b4%e3%83%a9%e3%82%b9%e3%83%88%e3%83%a9%e3%82%a4%e3%83%96%e3%80%8etempo%e3%80%8f-%e5%a4%9c%e3%81%ae%e9%83%a8/"
-    },
-    {
       "date": "2027/01/21",
       "artist": "関取花",
       "place": "F.A.D YOKOHAMA",
       "title": "THE SUN ALSO RISES vol.425",
       "url": "https://www.sekitorihana.com/live/2555"
-    },
-    {
-      "date": "2027/01/24",
-      "artist": "Play.Goose",
-      "place": "ESAKA MUSE（大阪）",
-      "title": "Play.Goose LIVE TOUR 開催決定！",
-      "url": "https://playgoose.jp/news/4418"
-    },
-    {
-      "date": "2027/01/29",
-      "artist": "Play.Goose",
-      "place": "Electric Lady Land（名古屋）",
-      "title": "Play.Goose LIVE TOUR 開催決定！",
-      "url": "https://playgoose.jp/news/4418"
-    },
-    {
-      "date": "2027/02/05",
-      "artist": "Play.Goose",
-      "place": "代官山UNIT（東京）",
-      "title": "Play.Goose LIVE TOUR 開催決定！",
-      "url": "https://playgoose.jp/news/4418"
     },
     {
       "date": "2027/02/10",
