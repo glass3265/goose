@@ -180,21 +180,39 @@ async function readPage(browser, url, useBrowser) {
 const jst = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }).replaceAll("-", "/");
 const year = Number(jst.slice(0, 4)), month = Number(jst.slice(5, 7)), monthStart = `${jst.slice(0, 7)}/01`;
 
+// 前回の schedules.json を読み込んでおく（ファイルが無い場合は空配列）
+let prevItems = [];
+try {
+  const prevJson = JSON.parse(await fs.readFile("schedules.json", "utf8"));
+  if (Array.isArray(prevJson.items)) prevItems = prevJson.items;
+} catch {
+  prevItems = [];
+}
+
 const browser = await chromium.launch({ headless: true });
 const reachability = [], collected = [];
+const fetchedCountByArtist = new Map();
 
 try {
   for (const src of SOURCES) {
     try {
       const top = await readPage(browser, src.url, Boolean(src.browser || src.crawl));
-      if (!top.ok) { reachability.push({ artist: src.artist, url: src.url, ok: false, code: top.code }); continue; }
+      if (!top.ok) {
+        reachability.push({ artist: src.artist, url: src.url, ok: false, code: top.code });
+        continue;
+      }
 
       let events = extractEvents(top.lines, src, monthStart, year, month, "", top.linkItems);
       if (src.crawl) {
         const targets = top.links.filter((u) => src.crawl.test(u)).slice(0, 6);
         for (const u of targets) {
-          const sub = await readPage(browser, u, true);
-          events = events.concat(extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, year, month, sub.title));
+          try {
+            const sub = await readPage(browser, u, true);
+            if (!sub.ok) continue;
+            events = events.concat(extractEvents(sub.lines, { ...src, url: u, noYear: true }, monthStart, year, month, sub.title));
+          } catch {
+            // 個別ページ1件の失敗で全体を落とさない
+          }
         }
       } else {
         const detailCache = new Map();
@@ -212,6 +230,7 @@ try {
         }
       }
       reachability.push({ artist: src.artist, url: src.url, ok: true, code: top.code, count: events.length });
+      fetchedCountByArtist.set(src.artist, (fetchedCountByArtist.get(src.artist) || 0) + events.length);
       collected.push(...events);
     } catch {
       reachability.push({ artist: src.artist, url: src.url, ok: false, code: 0 });
@@ -219,6 +238,17 @@ try {
   }
 } finally {
   await browser.close();
+}
+
+// 今回0件（取得失敗やタイムアウト等）だったアーティストは、前回のデータを引き継ぐ
+for (const src of SOURCES) {
+  if ((fetchedCountByArtist.get(src.artist) || 0) === 0) {
+    const fallback = prevItems.filter((item) => item.artist === src.artist && item.date >= monthStart);
+    if (fallback.length > 0) {
+      collected.push(...fallback);
+      fetchedCountByArtist.set(src.artist, fallback.length);
+    }
+  }
 }
 
 const deduped = new Map();
